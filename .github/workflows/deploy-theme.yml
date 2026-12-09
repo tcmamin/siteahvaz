@@ -1,0 +1,57 @@
+name: Deploy AhvazSite Theme via FTPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check FTPS secrets
+        id: check_secrets
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -n "$FTP_SERVER" ] && [ -n "$FTP_USERNAME" ] && [ -n "$FTP_PASSWORD" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "FTPS secrets are not configured yet; skipping deploy."
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build Tailwind CSS for WordPress theme
+        run: |
+          npm ci
+          npm run build
+          CSS_FILE=$(ls dist/assets/*.css | head -n 1)
+          cp "$CSS_FILE" wordpress-theme/ahvazsite/assets/ahvazsite.css
+
+      - name: Sync WordPress theme via FTPS
+        if: steps.check_secrets.outputs.enabled == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./wordpress-theme/ahvazsite/
+          server-dir: /wp-content/themes/ahvazsite/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**

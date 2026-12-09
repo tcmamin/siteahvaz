@@ -1,0 +1,66 @@
+@font-face {
+  font-family: 'IRANSansFaNum';
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  src: url('./fonts/IRANSansWeb-FaNum-UltraLight.woff2') format('woff2'),
+       url('./fonts/IRANSansWeb-FaNum-UltraLight.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'IRANSansFaNum';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('./fonts/IRANSansWeb-FaNum-Light.woff2') format('woff2'),
+       url('./fonts/IRANSansWeb-FaNum-Light.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'IRANSansFaNum';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/IRANSansWeb-FaNum.woff2') format('woff2'),
+       url('./fonts/IRANSansWeb-FaNum.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'IRANSansFaNum';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/IRANSansWeb-FaNum-Medium.woff2') format('woff2'),
+       url('./fonts/IRANSansWeb-FaNum-Medium.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'IRANSansFaNum';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/IRANSansWeb-FaNum-Bold.woff2') format('woff2'),
+       url('./fonts/IRANSansWeb-FaNum-Bold.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'IRANSansFaNum';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('./fonts/IRANSansWeb-FaNum-Black.woff2') format('woff2'),
+       url('./fonts/IRANSansWeb-FaNum-Black.woff') format('woff');
+}
+
+:root {
+  --font-sans: 'IRANSansFaNum', Tahoma, sans-serif;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: 'IRANSansFaNum', Tahoma, sans-serif !important;
+}
