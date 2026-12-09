@@ -117,9 +117,9 @@ function ahvazsite_team_lock_admin_bar( $wp_admin_bar ) {
 	}
 	$state = ahvazsite_get_team_lock();
 	if ( $state['active'] ) {
-		$title = '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:9999px;background:#F59E0B;display:inline-block;"></span><span>در حال ویرایش توسط ' . esc_html( $state['editor'] ) . '</span></span>';
+		$title = '<span style="display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,0.18);padding:0 10px;border-radius:999px;"><span class="ahv-dot-pulse" style="width:8px;height:8px;border-radius:9999px;background:#F59E0B;display:inline-block;"></span><span style="color:#FDE68A;font-weight:700;">در حال ویرایش: ' . esc_html( $state['editor'] ) . '</span></span>';
 	} else {
-		$title = '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:9999px;background:#22C55E;display:inline-block;"></span><span>تیم اهواز سایت: آزاد</span></span>';
+		$title = '<span style="display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,0.14);padding:0 10px;border-radius:999px;"><span style="width:8px;height:8px;border-radius:9999px;background:#22C55E;display:inline-block;"></span><span style="color:#DCFCE7;font-weight:600;">تیم اهواز سایت: آزاد</span></span>';
 	}
 	$wp_admin_bar->add_node(
 		array(
@@ -163,48 +163,68 @@ add_action( 'admin_post_ahv_team_lock_toggle', 'ahvazsite_team_lock_handle_admin
 
 function ahvazsite_render_team_sync_page() {
 	$state = ahvazsite_get_team_lock();
+	if ( function_exists( 'ahvazsite_render_admin_styles' ) ) {
+		ahvazsite_render_admin_styles();
+	}
 	?>
-	<div class="wrap" style="direction:rtl;max-width:920px;">
-		<h1>وضعیت ویرایش تیم اهواز سایت (امین / پیمان)</h1>
-		<div style="background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:20px;margin-top:16px;">
+	<div class="ahv-admin-wrap">
+		<div class="ahv-header">
+			<div>
+				<h1>وضعیت ویرایش تیم (امین / پیمان)</h1>
+				<p>هماهنگی زنده برای جلوگیری از تداخل تغییرات و ثبت تاریخچه جلسات GitHub</p>
+			</div>
+			<a href="https://github.com/tcmamin/siteahvaz" target="_blank" class="ahv-btn-light" style="background:#fff;color:#071933;">مخزن GitHub ↖</a>
+		</div>
+
+		<div class="ahv-card" style="margin-top:20px;">
 			<?php if ( $state['active'] ) : ?>
-				<p style="font-size:15px;font-weight:700;color:#b45309;margin:0 0 8px;">
-					🟡 در حال ویرایش توسط: <?php echo esc_html( $state['editor'] ); ?>
-				</p>
-				<p style="margin:0 0 6px;color:#3c434a;">شروع جلسه: <code><?php echo esc_html( $state['started_at'] ); ?></code></p>
-				<?php if ( ! empty( $state['note'] ) ) : ?>
-					<p style="margin:0 0 14px;color:#3c434a;">توضیح کار: <?php echo esc_html( $state['note'] ); ?></p>
-				<?php endif; ?>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:12px;">
-					<?php wp_nonce_field( 'ahv_team_admin_action', 'ahv_team_admin_nonce' ); ?>
-					<input type="hidden" name="action" value="ahv_team_lock_toggle" />
-					<input type="hidden" name="ahv_team_action" value="force_release" />
-					<button type="submit" class="button button-secondary">پایان دستی و آزاد کردن قفل</button>
-				</form>
+				<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:16px;padding:18px 20px;">
+					<div>
+						<div style="display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#B45309;">
+							<span class="ahv-dot-pulse" style="width:10px;height:10px;border-radius:999px;background:#F59E0B;display:inline-block;"></span>
+							<span>در حال ویرایش توسط <?php echo esc_html( $state['editor'] ); ?></span>
+						</div>
+						<p style="margin:6px 0 0;font-size:13px;color:#78350F;">
+							شروع جلسه: <code><?php echo esc_html( $state['started_at'] ); ?></code>
+							<?php if ( ! empty( $state['note'] ) ) : ?>
+								&nbsp;·&nbsp; موضوع: <strong><?php echo esc_html( $state['note'] ); ?></strong>
+							<?php endif; ?>
+						</p>
+					</div>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<?php wp_nonce_field( 'ahv_team_admin_action', 'ahv_team_admin_nonce' ); ?>
+						<input type="hidden" name="action" value="ahv_team_lock_toggle" />
+						<input type="hidden" name="ahv_team_action" value="force_release" />
+						<button type="submit" class="ahv-btn-light" style="background:#FEE2E2;color:#B91C1C;">پایان دستی و آزاد کردن قفل</button>
+					</form>
+				</div>
 			<?php else : ?>
-				<p style="font-size:15px;font-weight:700;color:#15803d;margin:0 0 12px;">
-					🟢 سایت آزاد است و آماده شروع جلسه ویرایش جدید می‌باشد.
-				</p>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-					<?php wp_nonce_field( 'ahv_team_admin_action', 'ahv_team_admin_nonce' ); ?>
-					<input type="hidden" name="action" value="ahv_team_lock_toggle" />
-					<input type="hidden" name="ahv_team_action" value="start" />
-					<select name="ahv_team_editor">
-						<option value="امین">امین</option>
-						<option value="پیمان">پیمان</option>
-					</select>
-					<input type="text" name="ahv_team_note" placeholder="توضیح کوتاه کار..." style="min-width:260px;" />
-					<button type="submit" class="button button-primary">شروع جلسه ویرایش</button>
-				</form>
+				<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:16px;padding:18px 20px;">
+					<div style="display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#15803D;">
+						<span style="width:10px;height:10px;border-radius:999px;background:#22C55E;display:inline-block;"></span>
+						<span>سایت آزاد است — آماده شروع جلسه جدید</span>
+					</div>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+						<?php wp_nonce_field( 'ahv_team_admin_action', 'ahv_team_admin_nonce' ); ?>
+						<input type="hidden" name="action" value="ahv_team_lock_toggle" />
+						<input type="hidden" name="ahv_team_action" value="start" />
+						<select name="ahv_team_editor" style="min-height:38px;border-radius:10px;border:1px solid #D5E0F0;padding:0 12px;">
+							<option value="امین">امین</option>
+							<option value="پیمان">پیمان</option>
+						</select>
+						<input type="text" name="ahv_team_note" placeholder="توضیح کوتاه کار..." style="min-width:220px;min-height:38px;border-radius:10px;border:1px solid #D5E0F0;padding:0 12px;" />
+						<button type="submit" class="ahv-btn-primary" style="padding:8px 18px;font-size:13px;">شروع جلسه دستی</button>
+					</form>
+				</div>
 			<?php endif; ?>
 		</div>
 
-		<div style="background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:20px;margin-top:16px;">
-			<h2 style="margin-top:0;">تاریخچه آخرین جلسات ویرایش</h2>
+		<div class="ahv-card">
+			<h2>تاریخچه آخرین جلسات ویرایش</h2>
 			<?php if ( empty( $state['history'] ) ) : ?>
-				<p style="color:#646970;">هنوز جلسه‌ای ثبت نشده است.</p>
+				<p style="color:#6E6E73;font-size:13px;">هنوز جلسه‌ای ثبت نشده است.</p>
 			<?php else : ?>
-				<table class="widefat striped">
+				<table class="ahv-table">
 					<thead>
 						<tr>
 							<th>ویرایشگر</th>
@@ -216,7 +236,7 @@ function ahvazsite_render_team_sync_page() {
 					<tbody>
 						<?php foreach ( $state['history'] as $row ) : ?>
 							<tr>
-								<td><strong><?php echo esc_html( $row['editor'] ?? '' ); ?></strong></td>
+								<td><span class="ahv-badge-new"><?php echo esc_html( $row['editor'] ?? '' ); ?></span></td>
 								<td><?php echo esc_html( $row['note'] ?? '—' ); ?></td>
 								<td><code><?php echo esc_html( $row['started_at'] ?? '' ); ?></code></td>
 								<td><code><?php echo esc_html( $row['finished_at'] ?? '' ); ?></code></td>

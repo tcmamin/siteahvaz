@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'AHVAZSITE_VERSION', '2.1.0' );
 
 require_once get_template_directory() . '/template-parts/studio-data.php';
+require_once get_template_directory() . '/inc/admin-ui.php';
 require_once get_template_directory() . '/inc/admin-panel.php';
 require_once get_template_directory() . '/inc/landing-metaboxes.php';
 require_once get_template_directory() . '/inc/team-lock.php';
