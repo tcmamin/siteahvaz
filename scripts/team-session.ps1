@@ -1,11 +1,15 @@
 ﻿param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("status", "start", "deploy", "finish")]
+    [ValidateSet("status", "start", "log", "deploy", "finish")]
     [string]$Action,
 
     [string]$Editor = "",
     [string]$Note = "",
     [string]$Message = "",
+    [string[]]$Changes = @(),
+    [string]$ChangesFile = "",
+    [string]$MessageFile = "",
+    [string[]]$Files = @(),
     [switch]$Force,
     [switch]$SkipBuild
 )
@@ -34,11 +38,29 @@ Get-Content $EnvFile -Encoding UTF8 | ForEach-Object {
 if (-not $Editor) {
     $Editor = if ($Cfg["TEAM_EDITOR"]) { $Cfg["TEAM_EDITOR"] } else { "امین" }
 }
-$ApiUrl = "https://siteahvaz.ir/wp-json/ahvazsite/v1/team-lock"
-$TeamKey = $Cfg["TEAM_SYNC_KEY"]
+$ApiUrl   = "https://siteahvaz.ir/wp-json/ahvazsite/v1/team-lock"
+$RepoUrl  = "https://github.com/tcmamin/siteahvaz"
+$TeamKey  = $Cfg["TEAM_SYNC_KEY"]
 $FtpServer = $Cfg["FTP_SERVER"]
-$FtpUser = $Cfg["FTP_USERNAME"]
-$FtpPass = $Cfg["FTP_PASSWORD"]
+$FtpUser   = $Cfg["FTP_USERNAME"]
+$FtpPass   = $Cfg["FTP_PASSWORD"]
+
+if ($MessageFile -and (Test-Path $MessageFile)) {
+    $fileMsg = (Get-Content $MessageFile -Encoding UTF8 -Raw).Trim()
+    if ($fileMsg) { $Message = $fileMsg }
+}
+
+$ChangesList = New-Object System.Collections.Generic.List[string]
+foreach ($c in $Changes) {
+    $t = if ($null -ne $c) { $c.Trim() } else { "" }
+    if ($t) { $ChangesList.Add($t) }
+}
+if ($ChangesFile -and (Test-Path $ChangesFile)) {
+    Get-Content $ChangesFile -Encoding UTF8 | ForEach-Object {
+        $t = $_.Trim()
+        if ($t) { $ChangesList.Add($t) }
+    }
+}
 
 function Get-TeamStatus {
     $raw = curl.exe -sL "$ApiUrl`?t=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
@@ -50,7 +72,7 @@ function Get-TeamStatus {
 
 function Invoke-TeamApi {
     param([hashtable]$Payload)
-    $json = $Payload | ConvertTo-Json -Compress
+    $json = $Payload | ConvertTo-Json -Compress -Depth 6
     $tmp = [System.IO.Path]::GetTempFileName()
     try {
         [System.IO.File]::WriteAllText($tmp, $json, (New-Object System.Text.UTF8Encoding($false)))
@@ -68,6 +90,25 @@ function Invoke-TeamApi {
     }
 }
 
+function Get-GitChangedFiles {
+    param([string]$PathFilter = "")
+    $lines = if ($PathFilter) {
+        git status --porcelain -- $PathFilter
+    } else {
+        git status --porcelain
+    }
+    $result = @()
+    foreach ($rawLine in $lines) {
+        $line = [string]$rawLine
+        if ($line.Length -gt 3) {
+            $p = $line.Substring(3).Trim().Trim('"')
+            if ($p -match ' -> ') { $p = ($p -split ' -> ')[-1].Trim('"') }
+            if ($p) { $result += $p.Replace("\", "/") }
+        }
+    }
+    return @($result | Select-Object -Unique)
+}
+
 function Invoke-ThemeDeploy {
     if (-not $SkipBuild) {
         Write-Host "[1/2] Building Tailwind CSS..."
@@ -78,14 +119,7 @@ function Invoke-ThemeDeploy {
         }
     }
 
-    $changed = git status --porcelain -- "wordpress-theme/ahvazsite/" | ForEach-Object {
-        $line = $_.Trim()
-        if ($line.Length -gt 3) {
-            $p = $line.Substring(2).Trim().Trim('"')
-            if ($p -match ' -> ') { $p = ($p -split ' -> ')[-1].Trim('"') }
-            $p
-        }
-    } | Where-Object { $_ -and (Test-Path $_) } | Select-Object -Unique
+    $changed = @(Get-GitChangedFiles -PathFilter "wordpress-theme/ahvazsite/" | Where-Object { Test-Path $_ })
 
     if (-not $changed -or $changed.Count -eq 0) {
         Write-Host "No modified theme files to upload via FTPS."
@@ -93,8 +127,7 @@ function Invoke-ThemeDeploy {
     }
 
     Write-Host "[2/2] Uploading $($changed.Count) changed file(s) via FTPS..."
-    foreach ($rel in $changed) {
-        $norm = $rel.Replace("\", "/")
+    foreach ($norm in $changed) {
         $remoteRel = $norm -replace "^wordpress-theme/ahvazsite/", ""
         $url = "ftp://$FtpServer/wp-content/themes/ahvazsite/$remoteRel"
         Write-Host "  -> $remoteRel"
@@ -103,7 +136,7 @@ function Invoke-ThemeDeploy {
             throw "FTPS upload failed for $norm"
         }
     }
-    return $changed
+    return @($changed)
 }
 
 if ($Action -eq "status") {
@@ -139,7 +172,7 @@ if ($Action -eq "start") {
     $res = Invoke-TeamApi @{
         action = "start"
         editor = $Editor
-        note   = $Note
+        note   = if ($Note) { $Note } else { $Message }
         force  = [bool]$Force
     }
     if ($res.Code -ne 200) {
@@ -149,43 +182,97 @@ if ($Action -eq "start") {
     exit 0
 }
 
+if ($Action -eq "log") {
+    $logText = if ($Note) { $Note } elseif ($Message) { $Message } elseif ($ChangesList.Count -gt 0) { $ChangesList -join " | " } else { "ثبت فعالیت در جلسه کاری" }
+    $res = Invoke-TeamApi @{
+        action = "log"
+        editor = $Editor
+        note   = $logText
+        files  = @($Files)
+    }
+    if ($res.Code -ne 200) {
+        throw "Team log API returned HTTP $($res.Code)"
+    }
+    Write-Host "LOG_RECORDED | Editor: $Editor | Note: $logText"
+    exit 0
+}
+
 if ($Action -eq "deploy") {
-    $uploaded = Invoke-ThemeDeploy
+    $uploaded = @(Invoke-ThemeDeploy)
+    if ($uploaded.Count -gt 0) {
+        $deployNote = if ($Note) { $Note } elseif ($Message) { $Message } else { "آپلود زنده $($uploaded.Count) فایل قالب روی سرور" }
+        try {
+            Invoke-TeamApi @{
+                action = "log"
+                editor = $Editor
+                note   = $deployNote
+                files  = @($uploaded)
+            } | Out-Null
+        } catch {
+            Write-Host "Warning: deploy succeeded, but live activity log call failed."
+        }
+    }
     Write-Host "DEPLOY_OK | Uploaded: $($uploaded.Count)"
     exit 0
 }
 
 if ($Action -eq "finish") {
-    $uploaded = Invoke-ThemeDeploy
+    $uploaded = @(Invoke-ThemeDeploy)
 
     $commitMsg = if ($Message) { $Message } elseif ($Note) { $Note } else { "به‌روزرسانی سایت" }
-    $fullMsg = "[$Editor] $commitMsg"
+    $fullMsg   = "[$Editor] $commitMsg"
 
-    $pending = git status --porcelain
-    if ($pending) {
-        Write-Host "Committing and pushing changes to GitHub..."
+    $allChangedFiles = @(Get-GitChangedFiles)
+    $commitSha = ""
+    $commitUrl = ""
+
+    if ($allChangedFiles.Count -gt 0) {
+        Write-Host "Committing and pushing $($allChangedFiles.Count) file(s) to GitHub..."
         git add .
-        git commit -m $fullMsg
-        if ($LASTEXITCODE -ne 0) {
-            throw "git commit failed."
+        $commitBody = ""
+        if ($ChangesList.Count -gt 0) {
+            $bullets = ($ChangesList | ForEach-Object { "- $_" }) -join "`n"
+            $commitBody = "`n`n$bullets"
         }
+        $msgTmp = [System.IO.Path]::GetTempFileName()
+        try {
+            [System.IO.File]::WriteAllText($msgTmp, "$fullMsg$commitBody", (New-Object System.Text.UTF8Encoding($false)))
+            git commit -F $msgTmp
+            if ($LASTEXITCODE -ne 0) {
+                throw "git commit failed."
+            }
+        } finally {
+            Remove-Item $msgTmp -Force -ErrorAction SilentlyContinue
+        }
+
         git push origin main
         if ($LASTEXITCODE -ne 0) {
             throw "git push origin main failed."
+        }
+
+        $commitSha = (git rev-parse HEAD).Trim()
+        if ($commitSha) {
+            $commitUrl = "$RepoUrl/commit/$commitSha"
         }
     } else {
         Write-Host "No local Git changes to commit."
     }
 
-    Write-Host "Releasing WordPress editing lock and logging session..."
+    $mergedFiles = @($allChangedFiles + $Files | Where-Object { $_ } | Select-Object -Unique)
+
+    Write-Host "Releasing WordPress editing lock and logging session details..."
     $res = Invoke-TeamApi @{
-        action  = "finish"
-        editor  = $Editor
-        summary = $commitMsg
+        action     = "finish"
+        editor     = $Editor
+        summary    = $commitMsg
+        changes    = @($ChangesList.ToArray())
+        files      = @($mergedFiles)
+        commit_sha = $commitSha
+        commit_url = $commitUrl
     }
     if ($res.Code -ne 200) {
         throw "Team unlock API returned HTTP $($res.Code)"
     }
-    Write-Host "SESSION_FINISHED | Editor: $Editor | Summary: $commitMsg"
+    Write-Host "SESSION_FINISHED | Editor: $Editor | Commit: $commitUrl | Summary: $commitMsg"
     exit 0
 }

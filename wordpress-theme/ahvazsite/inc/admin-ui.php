@@ -5,34 +5,75 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function ahvazsite_enqueue_global_admin_ui() {
 	$fonts_path = get_template_directory() . '/assets/fonts.css';
+	$handle     = 'ahvazsite-global-admin-fonts';
 	if ( file_exists( $fonts_path ) ) {
 		wp_enqueue_style(
-			'ahvazsite-global-admin-fonts',
+			$handle,
 			get_template_directory_uri() . '/assets/fonts.css',
 			array(),
 			(string) filemtime( $fonts_path )
 		);
+	} else {
+		wp_register_style( $handle, false, array(), AHVAZSITE_VERSION );
+		wp_enqueue_style( $handle );
 	}
 
 	$css = '
+	html,
 	body.wp-admin,
-	body.wp-admin input,
-	body.wp-admin textarea,
-	body.wp-admin select,
-	body.wp-admin button,
+	body.wp-admin.rtl,
+	body.wp-admin *:not(.dashicons):not(.dashicons-before):not([class*="dashicons"]):not(.ab-icon):not(.mce-ico):not([class^="mce-i-"]):not([class*=" mce-i-"]):not(.rm-icon):not([class^="rm-icon"]):not([class*=" rm-icon"]):not(.rank-math-icon):not(.fa):not(.fas):not(.far):not(.fab):not(.fal):not(.fad):not(.fa-solid):not(.fa-regular):not(.fa-brands):not([class^="fa-"]):not([class*=" fa-"]):not(.eicon):not([class^="eicon-"]):not([class*=" eicon-"]):not(.material-icons):not(code):not(pre):not(.code):not(kbd):not(samp):not(var):not(.CodeMirror):not(.CodeMirror *),
+	body.rtl h1,
+	body.rtl h2,
+	body.rtl h3,
+	body.rtl h4,
+	body.rtl h5,
+	body.rtl h6,
 	#wpadminbar,
-	#wpadminbar *:not(.ab-icon):not(.dashicons) {
+	#wpadminbar *:not(.ab-icon):not(.dashicons):not(.dashicons-before):not([class*="dashicons"]),
+	.media-modal,
+	.media-modal *:not(.dashicons):not(.media-modal-icon),
+	.ui-widget,
+	.ui-widget input,
+	.ui-widget select,
+	.ui-widget textarea,
+	.ui-widget button,
+	.mce-container,
+	.mce-container *:not(.mce-ico):not([class^="mce-i-"]):not([class*=" mce-i-"]),
+	.mce-widget,
+	.mce-widget *:not(.mce-ico):not([class^="mce-i-"]):not([class*=" mce-i-"]),
+	.mce-panel,
+	.mce-txt,
+	.wp-editor-tabs button,
+	.quicktags-toolbar input {
 		font-family: "IRANSansFaNum", Tahoma, sans-serif !important;
 	}
 	body.wp-admin .dashicons,
-	body.wp-admin .dashicons-before:before,
-	#wpadminbar .ab-icon:before,
-	#wpadminbar .ab-item:before {
+	body.wp-admin .dashicons-before::before,
+	body.wp-admin .wp-menu-image::before,
+	body.wp-admin .media-modal-icon::before,
+	body.wp-admin .notice-dismiss::before,
+	body.wp-admin .toggle-indicator::before,
+	body.wp-admin .sorting-indicator::before,
+	body.wp-admin .accordion-section-title::after,
+	body.wp-admin .welcome-icon::before,
+	body.wp-admin .star-rating .star::before,
+	#wpadminbar .ab-icon::before,
+	#wpadminbar .ab-item::before,
+	#wpadminbar .dashicons,
+	#wpadminbar .dashicons-before::before {
 		font-family: dashicons !important;
+	}
+	body.wp-admin .mce-ico,
+	body.wp-admin i.mce-ico {
+		font-family: tinymce, dashicons !important;
 	}
 	body.wp-admin code,
 	body.wp-admin pre,
-	body.wp-admin .code {
+	body.wp-admin .code,
+	body.wp-admin kbd,
+	body.wp-admin .CodeMirror,
+	body.wp-admin .CodeMirror * {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
 	}
 	body.wp-admin {
@@ -153,9 +194,47 @@ function ahvazsite_enqueue_global_admin_ui() {
 		animation: ahvPulseDot 1.6s ease-in-out infinite;
 	}
 	';
-	wp_add_inline_style( 'wp-admin', $css );
+	wp_add_inline_style( $handle, $css );
 }
-add_action( 'admin_enqueue_scripts', 'ahvazsite_enqueue_global_admin_ui', 50 );
+add_action( 'admin_enqueue_scripts', 'ahvazsite_enqueue_global_admin_ui', 999 );
+add_action( 'customize_controls_enqueue_scripts', 'ahvazsite_enqueue_global_admin_ui', 999 );
+
+function ahvazsite_admin_bar_frontend_font() {
+	if ( ! is_admin_bar_showing() ) {
+		return;
+	}
+	$css = '
+	#wpadminbar,
+	#wpadminbar *:not(.ab-icon):not(.dashicons):not(.dashicons-before):not([class*="dashicons"]) {
+		font-family: "IRANSansFaNum", Tahoma, sans-serif !important;
+	}
+	#wpadminbar .ab-icon::before,
+	#wpadminbar .ab-item::before,
+	#wpadminbar .dashicons,
+	#wpadminbar .dashicons-before::before {
+		font-family: dashicons !important;
+	}
+	';
+	wp_add_inline_style( 'admin-bar', $css );
+}
+add_action( 'wp_enqueue_scripts', 'ahvazsite_admin_bar_frontend_font', 999 );
+
+function ahvazsite_tinymce_iransans_css( $mce_css ) {
+	$fonts_path = get_template_directory() . '/assets/fonts.css';
+	if ( file_exists( $fonts_path ) ) {
+		$url = get_template_directory_uri() . '/assets/fonts.css?ver=' . filemtime( $fonts_path );
+		$mce_css = $mce_css ? $mce_css . ',' . $url : $url;
+	}
+	return $mce_css;
+}
+add_filter( 'mce_css', 'ahvazsite_tinymce_iransans_css', 99 );
+
+function ahvazsite_tinymce_iransans_init( $init ) {
+	$style = 'body#tinymce, body#tinymce * { font-family: "IRANSansFaNum", Tahoma, sans-serif !important; } body#tinymce code, body#tinymce pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important; } body#tinymce { direction: rtl; font-size: 14px; line-height: 1.9; color: #071933; }';
+	$init['content_style'] = isset( $init['content_style'] ) ? $init['content_style'] . ' ' . $style : $style;
+	return $init;
+}
+add_filter( 'tiny_mce_before_init', 'ahvazsite_tinymce_iransans_init', 99 );
 
 function ahvazsite_branded_login_styles() {
 	$fonts_url = get_template_directory_uri() . '/assets/fonts.css';
@@ -163,9 +242,15 @@ function ahvazsite_branded_login_styles() {
 	?>
 	<link rel="stylesheet" href="<?php echo esc_url( $fonts_url ); ?>" />
 	<style>
+		body.login,
+		body.login *:not(.dashicons):not([class*="dashicons"]) {
+			font-family: 'IRANSansFaNum', Tahoma, sans-serif !important;
+		}
+		body.login .dashicons {
+			font-family: dashicons !important;
+		}
 		body.login {
 			background: radial-gradient(circle at top right, #E3EEFF 0%, #F4F7FC 48%, #EEF4FD 100%);
-			font-family: 'IRANSansFaNum', Tahoma, sans-serif;
 			direction: rtl;
 			color: #071933;
 		}
