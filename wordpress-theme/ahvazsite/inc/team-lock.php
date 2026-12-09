@@ -134,7 +134,7 @@ add_action( 'admin_bar_menu', 'ahvazsite_team_lock_admin_bar', 90 );
 function ahvazsite_team_lock_menu() {
 	add_submenu_page(
 		'ahvazsite-settings',
-		'وضعیت ویرایش تیم (امین / پیمان)',
+		'وضعیت ویرایش تیم (امین / امین پرتابل / پیمان)',
 		'وضعیت تیم (Git)',
 		'manage_options',
 		'ahvazsite-team-sync',
@@ -170,7 +170,7 @@ function ahvazsite_render_team_sync_page() {
 	<div class="ahv-admin-wrap">
 		<div class="ahv-header">
 			<div>
-				<h1>وضعیت ویرایش تیم (امین / پیمان)</h1>
+				<h1>وضعیت ویرایش تیم (امین / امین پرتابل / پیمان)</h1>
 				<p>هماهنگی زنده برای جلوگیری از تداخل تغییرات و ثبت تاریخچه جلسات GitHub</p>
 			</div>
 			<a href="https://github.com/tcmamin/siteahvaz" target="_blank" class="ahv-btn-light" style="background:#fff;color:#071933;">مخزن GitHub ↖</a>
@@ -210,6 +210,7 @@ function ahvazsite_render_team_sync_page() {
 						<input type="hidden" name="ahv_team_action" value="start" />
 						<select name="ahv_team_editor" style="min-height:38px;border-radius:10px;border:1px solid #D5E0F0;padding:0 12px;">
 							<option value="امین">امین</option>
+							<option value="امین پرتابل">امین پرتابل</option>
 							<option value="پیمان">پیمان</option>
 						</select>
 						<input type="text" name="ahv_team_note" placeholder="توضیح کوتاه کار..." style="min-width:220px;min-height:38px;border-radius:10px;border:1px solid #D5E0F0;padding:0 12px;" />
@@ -253,7 +254,7 @@ function ahvazsite_render_team_sync_page() {
 function ahvazsite_team_dashboard_widget() {
 	wp_add_dashboard_widget(
 		'ahvazsite_team_status_widget',
-		'وضعیت ویرایش تیم (امین / پیمان)',
+		'وضعیت ویرایش تیم (امین / امین پرتابل / پیمان)',
 		function () {
 			$state = ahvazsite_get_team_lock();
 			if ( $state['active'] ) {

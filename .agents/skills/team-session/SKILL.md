@@ -1,7 +1,7 @@
 ---
 name: team-session
 description: >-
-  Manages AhvazSite collaborative editing sessions for Amin (امین) and Peyman (پیمان):
+  Manages AhvazSite collaborative editing sessions for Amin (امین), Amin Portable (امین پرتابل), and Peyman (پیمان):
   checks live WordPress lock status, syncs GitHub (`git pull`), activates the live editing badge,
   deploys theme edits via FTPS, and finalizes sessions by deploying, committing/pushing to GitHub,
   and releasing the lock. Trigger whenever the user says they want to start working ("شروع کن",
@@ -13,8 +13,8 @@ description: >-
 
 This workspace uses `scripts/team-session.ps1` + the WordPress REST lock endpoint (`https://siteahvaz.ir/wp-json/ahvazsite/v1/team-lock`) + local `.env` (gitignored) so Amin and Peyman never overwrite each other's changes.
 
-## 1. Starting a Session ("شروع کن" / "امین می‌خوام کار کنم" / "پیمان می‌خوام کار کنم")
-1. Determine who is working (`امین` or `پیمان`). If the user didn't say and you want to confirm, check `TEAM_EDITOR` in `.env` or ask briefly.
+## 1. Starting a Session ("شروع کن" / "امین می‌خوام کار کنم" / "امین پرتابل شروع" / "پیمان می‌خوام کار کنم")
+1. Determine who is working (`امین`, `امین پرتابل`, or `پیمان`). If the user didn't say and you want to confirm, check `TEAM_EDITOR` in `.env` or ask briefly.
 2. Run:
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\team-session.ps1 -Action start -Editor "امین" -Note "توضیح کوتاه کار"
