@@ -1517,3 +1517,31 @@ h1, h2, h3, h4 {
     transform: none !important;
   }
 }
+
+.ahv-blog-carousel-track {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 6px 2px 18px;
+}
+.ahv-blog-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+.ahv-blog-carousel-item {
+  flex: 0 0 85%;
+  scroll-snap-align: start;
+}
+@media (min-width: 640px) {
+  .ahv-blog-carousel-item {
+    flex: 0 0 350px;
+  }
+}
+@media (min-width: 1024px) {
+  .ahv-blog-carousel-item {
+    flex: 0 0 calc((100% - 40px) / 3);
+  }
+}

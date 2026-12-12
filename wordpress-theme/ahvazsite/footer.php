@@ -27,10 +27,10 @@ $services = ahvazsite_get_services();
 						<div class="text-[12px] font-bold text-[#0071E3]">دسترسی سریع</div>
 						<div class="mt-4 grid grid-cols-2 gap-2.5 text-[13px] font-medium text-[#42526E]">
 							<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="hover:text-[#0071E3]">صفحه اصلی</a>
+							<a href="<?php echo esc_url( ahvazsite_posts_url() ); ?>" class="hover:text-[#0071E3]">مقالات و راهنما</a>
 							<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>" class="hover:text-[#0071E3]">درباره ما</a>
 							<a href="<?php echo esc_url( home_url( '/#services' ) ); ?>" class="hover:text-[#0071E3]">خدمات</a>
 							<a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>" class="hover:text-[#0071E3]">محاسبه‌گر هزینه</a>
-							<a href="<?php echo esc_url( home_url( '/#faq' ) ); ?>" class="hover:text-[#0071E3]">سوالات متداول</a>
 							<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>" class="hover:text-[#0071E3]">تماس با ما</a>
 						</div>
 					</div>

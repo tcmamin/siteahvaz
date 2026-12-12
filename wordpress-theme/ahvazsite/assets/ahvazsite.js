@@ -658,6 +658,29 @@
     });
   });
 
+  document.querySelectorAll('[data-blog-carousel]').forEach(function (wrap) {
+    var track = wrap.querySelector('[data-blog-carousel-track]');
+    var prevBtn = wrap.querySelector('[data-blog-carousel-prev]');
+    var nextBtn = wrap.querySelector('[data-blog-carousel-next]');
+    if (!track) return;
+
+    function getStep() {
+      var item = track.querySelector('.ahv-blog-carousel-item');
+      return item ? item.getBoundingClientRect().width + 20 : 360;
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () {
+        track.scrollBy({ left: getStep(), behavior: 'smooth' });
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+      });
+    }
+  });
+
   var revealEls = document.querySelectorAll('[data-reveal]');
   if (revealEls.length) {
     if ('IntersectionObserver' in window) {

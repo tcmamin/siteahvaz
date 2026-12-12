@@ -309,6 +309,14 @@ function ahvazsite_team_lock_admin_bar( $wp_admin_bar ) {
 			'href'  => admin_url( 'admin.php?page=ahvazsite-team-sync' ),
 		)
 	);
+	$wp_admin_bar->add_node(
+		array(
+			'id'     => 'ahvazsite-roadmap-link',
+			'parent' => 'ahvazsite-team-lock',
+			'title'  => 'رودمپ ۷ روزه اهواز سایت',
+			'href'   => admin_url( 'admin.php?page=ahvazsite-roadmap' ),
+		)
+	);
 }
 add_action( 'admin_bar_menu', 'ahvazsite_team_lock_admin_bar', 90 );
 
@@ -372,8 +380,9 @@ function ahvazsite_render_team_sync_page() {
 				<p>ثبت دقیق تاریخ شمسی، بازه زمانی هر اجرا، لیست تغییرات انجام‌شده و لینک مستقیم کامیت‌های GitHub</p>
 			</div>
 			<div style="display:flex;flex-wrap:wrap;gap:8px;">
-				<a href="<?php echo esc_url( AHV_TEAM_GITHUB_REPO . '/commits/main' ); ?>" target="_blank" rel="noopener" class="ahv-btn-light" style="background:#fff;color:#071933;">تاریخچه کامیت‌های GitHub ↖</a>
-				<a href="<?php echo esc_url( AHV_TEAM_GITHUB_REPO ); ?>" target="_blank" rel="noopener" class="ahv-btn-light" style="background:rgba(255,255,255,0.16);color:#fff;">مخزن GitHub ↖</a>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=ahvazsite-roadmap' ) ); ?>" class="ahv-btn-light" style="background:#fff;color:#071933;">رودمپ ۷ روزه اهواز سایت</a>
+				<a href="<?php echo esc_url( AHV_TEAM_GITHUB_REPO . '/commits/main' ); ?>" target="_blank" rel="noopener" class="ahv-btn-light" style="background:rgba(255,255,255,0.18);color:#fff;">تاریخچه کامیت‌های GitHub ↖</a>
+				<a href="<?php echo esc_url( AHV_TEAM_GITHUB_REPO ); ?>" target="_blank" rel="noopener" class="ahv-btn-light" style="background:rgba(255,255,255,0.12);color:#fff;">مخزن GitHub ↖</a>
 			</div>
 		</div>
 

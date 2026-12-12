@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $contact    = ahvazsite_get_contact_info();
 $is_home    = is_front_page();
+$is_blog    = ( is_home() && ! is_front_page() ) || is_singular( 'post' ) || is_category();
 $is_about   = is_page( array( 'about', 'درباره-ما' ) );
 $is_contact = is_page( array( 'contact', 'تماس-با-ما' ) );
 
@@ -19,6 +20,11 @@ $nav_items = array(
 		'label'  => 'صفحه اصلی',
 		'url'    => home_url( '/' ),
 		'active' => $is_home,
+	),
+	array(
+		'label'  => 'بلاگ',
+		'url'    => ahvazsite_posts_url(),
+		'active' => $is_blog,
 	),
 	array(
 		'label'  => 'درباره ما',

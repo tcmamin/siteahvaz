@@ -1,12 +1,13 @@
 ---
 name: team-session
 description: >-
-  Manages AhvazSite collaborative editing sessions for Amin (امین), Amin Portable (امین پرتابل), and Peyman (پیمان):
+  Manages AhvazSite collaborative editing sessions and the rolling 7-day roadmap for Amin (امین), Amin Portable (امین پرتابل), and Peyman (پیمان):
   checks live WordPress lock status, syncs GitHub (`git pull`), activates the live editing badge,
+  auto-loads Today's Roadmap tasks from WordPress (`رودمپ اهواز سایت`), completes roadmap days while auto-appending a smarter Day +7,
   logs per-run activities with Jalali Persian dates, deploys theme edits via FTPS, and finalizes sessions
   by deploying, committing/pushing to GitHub with a direct commit link, and releasing the lock.
-  Trigger whenever the user says they want to start working ("شروع کن", "می‌خوام کار کنم",
-  "امین/امین پرتابل/پیمان شروع"), deploy live, or finish ("کارم تموم شد", "فاینال کن", "بفرست گیت‌هاب").
+  Trigger whenever the user says they want to start working ("شروع کن", "وصل شو", "کارای امروز اهواز سایت رو انجام بده", "می‌خوام کار کنم",
+  "امین/امین پرتابل/پیمان شروع"), view/run roadmap tasks, deploy live, or finish ("کارم تموم شد", "فاینال کن", "بفرست گیت‌هاب").
 ---
 
 # AhvazSite Team Session Workflow (امین / امین پرتابل / پیمان)
@@ -24,7 +25,36 @@ This workspace uses `scripts/team-session.ps1` + the WordPress REST lock & run-l
    - Runs `git pull --rebase origin main` to fetch the latest code from GitHub.
    - Verifies FTPS connectivity to `siteahvaz.ir`.
    - Turns ON the live WordPress Admin badge (`🟡 در حال ویرایش توسط ...`) and records the run start time.
-4. Confirm to the user in Persian that their session is active, latest GitHub changes are synced, and FTPS is connected.
+   - Automatically fetches **Today's Roadmap Day** (`TODAY_ROADMAP`) from `https://siteahvaz.ir/wp-json/ahvazsite/v1/roadmap` and prints its `DayId`, Persian Jalali date, title, task checklist, and ready-to-run Antigravity prompt.
+4. **Immediate Roadmap Action**:
+   - If the user asked for today's tasks (`"کارای امروز اهواز سایت رو انجام بده"`) OR started a session without naming a different task (e.g., `"وصل شو"`, `"شروع کن"`, `"پیمان شروع"`), immediately show Today's Roadmap Day summary and begin executing its checklist right away!
+   - If the user gave a specific different task, confirm the session is active, briefly note Today's Roadmap title in one line, and execute the user's specific request.
+
+## 1.5 Rolling 7-Day Roadmap («رودمپ اهواز سایت»)
+- Inspect the full 7-day rolling roadmap at any time:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File scripts\team-session.ps1 -Action roadmap
+  ```
+- **Completing Today's Roadmap Day & Evolving Day +7**:
+  1. After all tasks for Today's Roadmap Day are implemented, deployed live, and verified in the browser, design a **brand-new, upgraded Day +7** tailored to what is currently live on `siteahvaz.ir` (higher-leverage SEO, CRO, technical performance, local Ahvaz authority, or UX polish — never a stale duplicate).
+  2. Save a UTF-8 JSON file (in scratch/temp, outside the tracked repo) with schema:
+     ```json
+     {
+       "title": "عنوان جدید و سطح بالاتر برای روز هفتم",
+       "category": "سئو و محتوا",
+       "impact": "خیلی بالا · توضیح کوتاه",
+       "tasks": ["تسک ۱", "تسک ۲", "تسک ۳"],
+       "prompt": "وصل شو و کارای امروز رودمپ اهواز سایت رو انجام بده: ..."
+     }
+     ```
+  3. Complete the day and append the new Day +7 (keeping the rolling queue at 7 upcoming days):
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File scripts\team-session.ps1 -Action roadmap-complete -DayId <id> -MessageFile summary.txt -NextDayJsonFile next-day.json
+     ```
+  4. If priorities on the site have evolved and an upcoming day can be made sharper, upgrade it with:
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File scripts\team-session.ps1 -Action roadmap-update -DayId <id> -NextDayJsonFile updated-day.json
+     ```
 
 ## 2. Live Preview / Deploy & Activity Logging During Editing
 - Whenever theme files (`wordpress-theme/ahvazsite/*`) or Tailwind classes are changed and should be previewed live on `https://siteahvaz.ir/`:

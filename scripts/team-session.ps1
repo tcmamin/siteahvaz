@@ -1,6 +1,6 @@
 ﻿param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("status", "start", "log", "deploy", "finish")]
+    [ValidateSet("status", "start", "log", "deploy", "finish", "roadmap", "roadmap-complete", "roadmap-update")]
     [string]$Action,
 
     [string]$Editor = "",
@@ -10,6 +10,9 @@
     [string]$ChangesFile = "",
     [string]$MessageFile = "",
     [string[]]$Files = @(),
+    [int]$DayId = 0,
+    [string]$NextDayJsonFile = "",
+    [string]$CommitUrl = "",
     [switch]$Force,
     [switch]$SkipBuild
 )
@@ -38,8 +41,9 @@ Get-Content $EnvFile -Encoding UTF8 | ForEach-Object {
 if (-not $Editor) {
     $Editor = if ($Cfg["TEAM_EDITOR"]) { $Cfg["TEAM_EDITOR"] } else { "امین" }
 }
-$ApiUrl   = "https://siteahvaz.ir/wp-json/ahvazsite/v1/team-lock"
-$RepoUrl  = "https://github.com/tcmamin/siteahvaz"
+$ApiUrl        = "https://siteahvaz.ir/wp-json/ahvazsite/v1/team-lock"
+$RoadmapApiUrl = "https://siteahvaz.ir/wp-json/ahvazsite/v1/roadmap"
+$RepoUrl       = "https://github.com/tcmamin/siteahvaz"
 $TeamKey  = $Cfg["TEAM_SYNC_KEY"]
 $FtpServer = $Cfg["FTP_SERVER"]
 $FtpUser   = $Cfg["FTP_USERNAME"]
@@ -68,6 +72,57 @@ function Get-TeamStatus {
         throw "Could not reach $ApiUrl"
     }
     return ($raw | ConvertFrom-Json)
+}
+
+function Get-RoadmapState {
+    $raw = curl.exe -sL -H "X-Ahv-Team-Key: $TeamKey" "$RoadmapApiUrl`?t=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
+    if (-not $raw) {
+        throw "Could not reach $RoadmapApiUrl"
+    }
+    return ($raw | ConvertFrom-Json)
+}
+
+function Invoke-RoadmapApi {
+    param([hashtable]$Payload)
+    $json = $Payload | ConvertTo-Json -Compress -Depth 8
+    $tmp = [System.IO.Path]::GetTempFileName()
+    try {
+        [System.IO.File]::WriteAllText($tmp, $json, (New-Object System.Text.UTF8Encoding($false)))
+        $resp = curl.exe -sS -w "`nHTTP_CODE:%{http_code}" -X POST $RoadmapApiUrl `
+            -H "Content-Type: application/json; charset=utf-8" `
+            -H "X-Ahv-Team-Key: $TeamKey" `
+            --data-binary "@$tmp"
+        $respText = ($resp -join "`n")
+        $split = $respText -split "`nHTTP_CODE:"
+        $body = $split[0]
+        $code = [int]($split[1].Trim())
+        return @{ Code = $code; Body = ($body | ConvertFrom-Json) }
+    } finally {
+        Remove-Item $tmp -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Write-RoadmapSummary {
+    param($Roadmap, [switch]$IncludeAll)
+    if (-not $Roadmap -or -not $Roadmap.today) {
+        Write-Host "TODAY_ROADMAP | None found."
+        return
+    }
+    $t = $Roadmap.today
+    Write-Host "TODAY_ROADMAP | DayId: $($t.id) | Date: $($t.weekday_fa) $($t.date_jalali) | Category: $($t.category) | Impact: $($t.impact)"
+    Write-Host "TODAY_TITLE: $($t.title)"
+    Write-Host "TODAY_TASKS:"
+    foreach ($task in $t.tasks) {
+        Write-Host "  - $task"
+    }
+    Write-Host "TODAY_PROMPT:"
+    Write-Host "$($t.prompt)"
+    if ($IncludeAll -and $Roadmap.active_days) {
+        Write-Host "`nNEXT_7_DAYS ($($Roadmap.active_count) active / $($Roadmap.completed_count) completed):"
+        foreach ($d in $Roadmap.active_days) {
+            Write-Host "  [$($d.slot_index)] #$($d.id) ($($d.relative_label) - $($d.date_jalali)) [$($d.category)] $($d.title)"
+        }
+    }
 }
 
 function Invoke-TeamApi {
@@ -179,6 +234,64 @@ if ($Action -eq "start") {
         throw "Team lock API returned HTTP $($res.Code): $($res.Body | ConvertTo-Json -Compress)"
     }
     Write-Host "SESSION_STARTED | Editor: $Editor | Started: $($res.Body.started_at)"
+    try {
+        $rm = Get-RoadmapState
+        Write-Host ""
+        Write-RoadmapSummary -Roadmap $rm
+    } catch {
+        Write-Host "Warning: could not fetch today's roadmap automatically."
+    }
+    exit 0
+}
+
+if ($Action -eq "roadmap") {
+    $rm = Get-RoadmapState
+    Write-RoadmapSummary -Roadmap $rm -IncludeAll
+    exit 0
+}
+
+if ($Action -eq "roadmap-complete") {
+    $summaryText = if ($Message) { $Message } elseif ($Note) { $Note } elseif ($ChangesList.Count -gt 0) { $ChangesList -join " | " } else { "تسک‌های امروز رودمپ اجرا و روی سایت منتشر شد." }
+    $payload = @{
+        action     = "complete"
+        day_id     = $DayId
+        editor     = $Editor
+        summary    = $summaryText
+        commit_url = $CommitUrl
+    }
+    if ($NextDayJsonFile -and (Test-Path $NextDayJsonFile)) {
+        $nextRaw = Get-Content $NextDayJsonFile -Encoding UTF8 -Raw
+        $payload["next_day"] = ($nextRaw | ConvertFrom-Json)
+    }
+    $res = Invoke-RoadmapApi $payload
+    if ($res.Code -ne 200) {
+        throw "Roadmap complete API returned HTTP $($res.Code): $($res.Body | ConvertTo-Json -Compress)"
+    }
+    Write-Host "ROADMAP_DAY_COMPLETED | Completed: #$($res.Body.completed_day.id) ($($res.Body.completed_day.title))"
+    if ($res.Body.appended_day) {
+        Write-Host "ROADMAP_DAY_APPENDED | NewDay: #$($res.Body.appended_day.id) ($($res.Body.appended_day.title))"
+    }
+    Write-Host "ROADMAP_NEXT_TODAY | #$($res.Body.today.id) ($($res.Body.today.title))"
+    exit 0
+}
+
+if ($Action -eq "roadmap-update") {
+    if ($DayId -le 0) {
+        throw "Please provide -DayId for roadmap-update."
+    }
+    if (-not $NextDayJsonFile -or -not (Test-Path $NextDayJsonFile)) {
+        throw "Please provide a valid -NextDayJsonFile for roadmap-update."
+    }
+    $dayObj = (Get-Content $NextDayJsonFile -Encoding UTF8 -Raw) | ConvertFrom-Json
+    $res = Invoke-RoadmapApi @{
+        action = "update"
+        day_id = $DayId
+        day    = $dayObj
+    }
+    if ($res.Code -ne 200) {
+        throw "Roadmap update API returned HTTP $($res.Code): $($res.Body | ConvertTo-Json -Compress)"
+    }
+    Write-Host "ROADMAP_DAY_UPDATED | DayId: $DayId"
     exit 0
 }
 

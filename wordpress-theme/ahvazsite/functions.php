@@ -16,6 +16,7 @@ require_once get_template_directory() . '/inc/admin-ui.php';
 require_once get_template_directory() . '/inc/admin-panel.php';
 require_once get_template_directory() . '/inc/landing-metaboxes.php';
 require_once get_template_directory() . '/inc/team-lock.php';
+require_once get_template_directory() . '/inc/roadmap.php';
 
 add_filter( 'use_block_editor_for_post', '__return_false', 100 );
 add_filter( 'use_block_editor_for_post_type', '__return_false', 100 );
@@ -137,10 +138,7 @@ add_filter( 'rank_math/json_ld', '__return_empty_array', 99 );
 function ahvazsite_is_blog_noindex() {
 	$custom_noindex = is_page() && '1' === get_post_meta( get_queried_object_id(), '_ahv_landing_noindex', true );
 	return $custom_noindex
-		|| is_singular( 'post' )
-		|| ( is_home() && ! is_front_page() )
-		|| is_archive()
-		|| is_category()
+		|| is_404()
 		|| is_tag()
 		|| is_search()
 		|| is_page( 'web-design' )
@@ -176,6 +174,145 @@ function ahvazsite_wp_robots_index( $robots ) {
 	return $robots;
 }
 add_filter( 'wp_robots', 'ahvazsite_wp_robots_index', 99 );
+
+function ahvazsite_output_seo_schema() {
+	$contact  = ahvazsite_get_contact_info();
+	$site_url = home_url( '/' );
+	$logo_url = ahvazsite_img( 'logo.png' );
+	$graph    = array(
+		array(
+			'@type'       => array( 'LocalBusiness', 'ProfessionalService' ),
+			'@id'         => $site_url . '#organization',
+			'name'        => $contact['brandFa'],
+			'url'         => $site_url,
+			'logo'        => $logo_url,
+			'image'       => $logo_url,
+			'telephone'   => $contact['phoneDisplay'],
+			'email'       => $contact['email'],
+			'priceRange'  => '$$',
+			'address'     => array(
+				'@type'           => 'PostalAddress',
+				'streetAddress'   => $contact['address'],
+				'addressLocality' => 'اهواز',
+				'addressRegion'   => 'خوزستان',
+				'addressCountry'  => 'IR',
+			),
+			'areaServed'  => array( 'اهواز', 'خوزستان', 'ایران' ),
+		),
+		array(
+			'@type'       => 'WebSite',
+			'@id'         => $site_url . '#website',
+			'url'         => $site_url,
+			'name'        => $contact['brandFa'],
+			'inLanguage'  => 'fa-IR',
+			'publisher'   => array( '@id' => $site_url . '#organization' ),
+		),
+	);
+
+	if ( is_singular( 'post' ) ) {
+		$post_id   = get_queried_object_id();
+		$post_url  = get_permalink( $post_id );
+		$thumb_url = get_the_post_thumbnail_url( $post_id, 'large' ) ?: $logo_url;
+		$cats      = get_the_category( $post_id );
+		$primary   = ! empty( $cats ) ? $cats[0] : null;
+		$raw_html  = (string) get_post_field( 'post_content', $post_id );
+		$desc      = trim( (string) get_post_meta( $post_id, 'rank_math_description', true ) );
+		if ( '' === $desc ) {
+			$desc = wp_trim_words( wp_strip_all_tags( get_the_excerpt( $post_id ) ?: $raw_html ), 28, '...' );
+		}
+		$words = count( preg_split( '/\s+/u', trim( wp_strip_all_tags( $raw_html ) ), -1, PREG_SPLIT_NO_EMPTY ) );
+
+		$graph[] = array(
+			'@type'            => 'BlogPosting',
+			'@id'              => $post_url . '#article',
+			'mainEntityOfPage' => array(
+				'@type' => 'WebPage',
+				'@id'   => $post_url,
+			),
+			'headline'         => get_the_title( $post_id ),
+			'description'      => $desc,
+			'image'            => array( $thumb_url ),
+			'datePublished'    => get_the_date( 'c', $post_id ),
+			'dateModified'     => get_the_modified_date( 'c', $post_id ),
+			'wordCount'        => $words,
+			'inLanguage'       => 'fa-IR',
+			'articleSection'   => $primary ? $primary->name : 'مقالات تخصصی',
+			'author'           => array(
+				'@type' => 'Organization',
+				'name'  => $contact['brandFa'],
+				'url'   => $site_url,
+			),
+			'publisher'        => array( '@id' => $site_url . '#organization' ),
+		);
+
+		$crumbs = array(
+			array(
+				'@type'    => 'ListItem',
+				'position' => 1,
+				'name'     => 'صفحه اصلی',
+				'item'     => $site_url,
+			),
+			array(
+				'@type'    => 'ListItem',
+				'position' => 2,
+				'name'     => 'مقالات',
+				'item'     => ahvazsite_posts_url(),
+			),
+		);
+		$pos    = 3;
+		if ( $primary ) {
+			$crumbs[] = array(
+				'@type'    => 'ListItem',
+				'position' => $pos++,
+				'name'     => $primary->name,
+				'item'     => get_category_link( $primary->term_id ),
+			);
+		}
+		$crumbs[] = array(
+			'@type'    => 'ListItem',
+			'position' => $pos,
+			'name'     => get_the_title( $post_id ),
+			'item'     => $post_url,
+		);
+		$graph[]  = array(
+			'@type'           => 'BreadcrumbList',
+			'itemListElement' => $crumbs,
+		);
+
+		if ( preg_match_all( '/<h3[^>]*>([^<]*؟)<\/h3>\s*<p[^>]*>(.*?)<\/p>/su', $raw_html, $faq_matches, PREG_SET_ORDER ) ) {
+			$faq_entities = array();
+			foreach ( $faq_matches as $fm ) {
+				$q_text = trim( wp_strip_all_tags( $fm[1] ) );
+				$a_text = trim( wp_strip_all_tags( $fm[2] ) );
+				if ( '' !== $q_text && '' !== $a_text ) {
+					$faq_entities[] = array(
+						'@type'          => 'Question',
+						'name'           => $q_text,
+						'acceptedAnswer' => array(
+							'@type' => 'Answer',
+							'text'  => $a_text,
+						),
+					);
+				}
+			}
+			if ( ! empty( $faq_entities ) ) {
+				$graph[] = array(
+					'@type'      => 'FAQPage',
+					'mainEntity' => $faq_entities,
+				);
+			}
+		}
+	}
+
+	echo '<script type="application/ld+json">' . wp_json_encode(
+		array(
+			'@context' => 'https://schema.org',
+			'@graph'   => $graph,
+		),
+		JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+	) . '</script>' . "\n";
+}
+add_action( 'wp_head', 'ahvazsite_output_seo_schema', 5 );
 
 /**
  * Helper to return theme image URI.

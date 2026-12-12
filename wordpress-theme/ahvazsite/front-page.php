@@ -310,6 +310,119 @@ $client_logos = array(
 	</div>
 </section>
 
+<?php
+$latest_articles = new WP_Query(
+	array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => 9,
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	)
+);
+if ( $latest_articles->have_posts() ) :
+	$blog_page_id = (int) get_option( 'page_for_posts' );
+	$blog_url     = $blog_page_id ? get_permalink( $blog_page_id ) : home_url( '/blog/' );
+	?>
+	<section id="latest-articles" data-blog-carousel class="bg-transparent py-10 md:py-16">
+		<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
+			<div data-reveal class="ahv-reveal flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+				<div>
+					<p class="text-[12px] font-bold text-[#0071E3]">مقالات و راهنمای تخصصی</p>
+					<h2 class="mt-1.5 text-[18px] font-bold leading-snug text-[#071933] sm:text-[26px] lg:text-[32px]">
+						جدیدترین مقالات طراحی سایت و سئو
+					</h2>
+				</div>
+
+				<div class="flex items-center gap-2">
+					<button
+						type="button"
+						data-blog-carousel-prev
+						aria-label="مقاله قبلی"
+						class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#071933]/12 bg-white/90 text-[#071933] shadow-xs transition-all hover:border-[#0071E3] hover:text-[#0071E3]"
+					>
+						<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+					</button>
+					<button
+						type="button"
+						data-blog-carousel-next
+						aria-label="مقاله بعدی"
+						class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#071933]/12 bg-white/90 text-[#071933] shadow-xs transition-all hover:border-[#0071E3] hover:text-[#0071E3]"
+					>
+						<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+					</button>
+					<a
+						href="<?php echo esc_url( $blog_url ); ?>"
+						class="mr-1 inline-flex h-10 items-center gap-1.5 rounded-full bg-[#EBF3FE] px-4 text-[12.5px] font-bold text-[#0066CC] transition-colors hover:bg-[#0071E3] hover:text-white"
+					>
+						<span>همه مقالات</span>
+						<span aria-hidden="true">←</span>
+					</a>
+				</div>
+			</div>
+
+			<div data-blog-carousel-track class="ahv-blog-carousel-track mt-7">
+				<?php
+				while ( $latest_articles->have_posts() ) :
+					$latest_articles->the_post();
+					$post_cats = get_the_category();
+					$cat_name  = ! empty( $post_cats ) ? $post_cats[0]->name : 'مقالات تخصصی';
+					$read_mins = ahvazsite_reading_time();
+					?>
+					<article class="ahv-blog-carousel-item ahv-sheen-card group flex flex-col overflow-hidden rounded-[24px] border border-[#071933]/[0.07] bg-white/95 shadow-[0_14px_38px_rgba(7,25,51,0.05)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#0071E3]/30 hover:shadow-[0_22px_48px_rgba(0,113,227,0.1)]">
+						<a href="<?php the_permalink(); ?>" class="relative block aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#071933] via-[#0B2D5C] to-[#0071E3]">
+							<?php if ( has_post_thumbnail() ) : ?>
+								<?php the_post_thumbnail( 'medium_large', array( 'class' => 'h-full w-full object-cover transition-transform duration-500 group-hover:scale-105', 'loading' => 'lazy', 'decoding' => 'async' ) ); ?>
+							<?php else : ?>
+								<div class="flex h-full w-full flex-col items-center justify-center p-6 text-center text-white/90">
+									<span class="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-bold backdrop-blur-xs">AHVAZSITE</span>
+									<span class="mt-2 text-[12px] text-white/75"><?php echo esc_html( $cat_name ); ?></span>
+								</div>
+							<?php endif; ?>
+						</a>
+
+						<div class="flex flex-1 flex-col justify-between p-5 sm:p-6">
+							<div>
+								<div class="flex items-center justify-between gap-2 text-[11px]">
+									<span class="rounded-full bg-[#EBF3FE] px-3 py-1 font-bold text-[#0066CC]">
+										<?php echo esc_html( $cat_name ); ?>
+									</span>
+									<span class="tabular-persian text-[#42526E]">
+										مطالعه <?php echo esc_html( (string) $read_mins ); ?> دقیقه
+									</span>
+								</div>
+
+								<h3 class="mt-3.5 text-[15.5px] font-bold leading-[1.6] text-[#071933] transition-colors group-hover:text-[#0066CC] sm:text-[16.5px]">
+									<a href="<?php the_permalink(); ?>" class="block">
+										<?php the_title(); ?>
+									</a>
+								</h3>
+
+								<p class="mt-2.5 line-clamp-2 text-[13px] leading-[1.85] text-[#42526E]">
+									<?php echo esc_html( wp_trim_words( get_the_excerpt(), 20, '...' ) ); ?>
+								</p>
+							</div>
+
+							<div class="mt-5 flex items-center justify-between border-t border-[#071933]/[0.06] pt-4 text-[12px]">
+								<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>" class="tabular-persian text-[#42526E]">
+									<?php echo esc_html( ahvazsite_jalali_date() ); ?>
+								</time>
+								<a href="<?php the_permalink(); ?>" class="inline-flex items-center gap-1.5 font-bold text-[#0066CC] transition-transform group-hover:-translate-x-0.5">
+									<span>مطالعه مقاله</span>
+									<span aria-hidden="true">←</span>
+								</a>
+							</div>
+						</div>
+					</article>
+					<?php
+				endwhile;
+				wp_reset_postdata();
+				?>
+			</div>
+		</div>
+	</section>
+<?php endif; ?>
+
 <section id="contact" class="bg-transparent py-10 md:py-16">
 	<div class="mx-auto max-w-[1240px] px-2 sm:px-6">
 		<div class="relative overflow-hidden rounded-[22px] bg-gradient-to-l from-[#071933] via-[#0B2D5C] to-[#0071E3] px-4 py-7 text-white shadow-[0_24px_60px_rgba(0,113,227,0.22)] sm:rounded-[26px] sm:px-11 sm:py-11">
