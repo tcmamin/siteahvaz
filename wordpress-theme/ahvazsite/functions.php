@@ -305,6 +305,73 @@ function ahvazsite_output_seo_schema() {
 		}
 	}
 
+	if ( is_page_template( 'template-pricing-services.php' ) || is_page( array( 'website-design-pricing', 'pricing', 'تعرفه-طراحی-سایت' ) ) ) {
+		$page_id  = get_queried_object_id();
+		$page_url = $page_id ? get_permalink( $page_id ) : home_url( '/website-design-pricing/' );
+		$pdata    = ahvazsite_get_pricing_plans_data();
+		$offers   = array();
+		foreach ( $pdata['plans'] as $plan ) {
+			$offers[] = array(
+				'@type'       => 'Offer',
+				'name'        => $plan['name'],
+				'description' => $plan['summary'],
+				'priceCurrency' => 'IRR',
+				'price'       => (string) ( (int) round( $plan['price_million'] * 10000000 ) ),
+				'url'         => $page_url . '#pricing-plans',
+				'availability' => 'https://schema.org/InStock',
+			);
+		}
+		$graph[] = array(
+			'@type'           => 'Service',
+			'@id'             => $page_url . '#service',
+			'name'            => 'خدمات و تعرفه طراحی سایت در اهواز',
+			'serviceType'     => 'طراحی وب‌سایت شرکتی، فروشگاهی و اختصاصی',
+			'url'             => $page_url,
+			'provider'        => array( '@id' => $site_url . '#organization' ),
+			'areaServed'      => array( 'اهواز', 'خوزستان', 'ایران' ),
+			'hasOfferCatalog' => array(
+				'@type'           => 'OfferCatalog',
+				'name'            => 'تعرفه و پکیج‌های طراحی سایت اهواز سایت ۱۴۰۵',
+				'itemListElement' => $offers,
+			),
+		);
+		$graph[] = array(
+			'@type'           => 'BreadcrumbList',
+			'itemListElement' => array(
+				array(
+					'@type'    => 'ListItem',
+					'position' => 1,
+					'name'     => 'صفحه اصلی',
+					'item'     => $site_url,
+				),
+				array(
+					'@type'    => 'ListItem',
+					'position' => 2,
+					'name'     => 'تعرفه و خدمات طراحی سایت در اهواز',
+					'item'     => $page_url,
+				),
+			),
+		);
+		$pfaqs = ahvazsite_get_pricing_faqs();
+		$qlist = array();
+		foreach ( $pfaqs as $pf ) {
+			$qlist[] = array(
+				'@type'          => 'Question',
+				'name'           => $pf['q'],
+				'acceptedAnswer' => array(
+					'@type' => 'Answer',
+					'text'  => $pf['a'],
+				),
+			);
+		}
+		if ( ! empty( $qlist ) ) {
+			$graph[] = array(
+				'@type'      => 'FAQPage',
+				'mainEntity' => $qlist,
+			);
+		}
+	}
+
 	echo '<script type="application/ld+json">' . wp_json_encode(
 		array(
 			'@context' => 'https://schema.org',
@@ -314,6 +381,99 @@ function ahvazsite_output_seo_schema() {
 	) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'ahvazsite_output_seo_schema', 5 );
+
+/**
+ * Structured official AhvazSite pricing plans (25M / 45M / 99M) for page & OfferCatalog JSON-LD.
+ */
+function ahvazsite_get_pricing_plans_data() {
+	return array(
+		'plans' => array(
+			array(
+				'id'            => 'business',
+				'badge'         => 'شرکتی و معرفی',
+				'name'          => 'پلن تجاری',
+				'summary'       => 'مناسب شرکت‌ها، کلینیک‌ها و کسب‌وکارهای خدماتی',
+				'price_million' => 25,
+				'price_label'   => '۲۵ میلیون تومان',
+				'duration'      => '۷ تا ۱۰ روز کاری',
+				'featured'      => false,
+				'features'      => array(
+					'طراحی مدرن و ریسپانسیو موبایل',
+					'دامنه .ir یک‌ساله و گواهی SSL',
+					'سئو فنی پایه و اتصال سرچ کنسول',
+					'فرم مشاوره، واتساپ و نقشه',
+					'آموزش پنل مدیریت + پشتیبانی فنی',
+				),
+			),
+			array(
+				'id'            => 'premium',
+				'badge'         => 'پیشنهاد اهواز سایت',
+				'name'          => 'پلن پریمیوم',
+				'summary'       => 'مناسب فروشگاه‌ها و برندهای در حال رشد',
+				'price_million' => 45,
+				'price_label'   => '۴۵ میلیون تومان',
+				'duration'      => '۱۰ تا ۳۰ روز کاری',
+				'featured'      => true,
+				'features'      => array(
+					'طراحی رابط کاربری (UI) اختصاصی',
+					'هاست پرسرعت NVMe + دامنه .ir',
+					'درگاه پرداخت بانکی و پیامک OTP',
+					'آماده‌سازی اینماد، ترب و ایمالز',
+					'سئو پیشرفته + ۲ ماه پشتیبانی و مانیتورینگ',
+				),
+			),
+			array(
+				'id'            => 'enterprise',
+				'badge'         => 'سازمانی و اختصاصی',
+				'name'          => 'پلن اینترپرایز',
+				'summary'       => 'توسعه اختصاصی برای سامانه‌ها و پروژه‌های بزرگ',
+				'price_million' => 99,
+				'price_label'   => '۹۹ میلیون تومان',
+				'duration'      => '۴ تا ۸ هفته کاری',
+				'featured'      => false,
+				'features'      => array(
+					'کدنویسی و معماری کاملاً اختصاصی',
+					'سرور ابری + دامنه .com و .ir',
+					'اتصال به API، حسابداری و چندزبانه',
+					'فایروال WAF و امنیت چندلایه',
+					'تحویل سورس‌کد + ۶ ماه پشتیبانی VIP',
+				),
+			),
+		),
+	);
+}
+
+/**
+ * Concise, real-world pricing FAQs (shared between template-pricing-services.php and FAQPage JSON-LD).
+ */
+function ahvazsite_get_pricing_faqs() {
+	return array(
+		array(
+			'q' => 'آیا پرداخت هزینه طراحی سایت به‌صورت مرحله‌ای است؟',
+			'a' => 'بله؛ مبلغ قرارداد در ۳ قسط شفاف پرداخت می‌شود: پیش‌پرداخت شروع کار، تسویه میانی پس از تایید طراحی و زیرساخت، و قسط آخر پس از تست کامل و تحویل سایت روی دامنه اصلی.',
+		),
+		array(
+			'q' => 'چرا بعضی شرکت‌ها طراحی سایت را خیلی ارزان‌تر پیشنهاد می‌دهند؟',
+			'a' => 'پیشنهادهای خیلی ارزان معمولاً نصب یک قالب آماده و سنگین بدون بهینه‌سازی سرعت، امنیت و ساختار سئو است که در موبایل کند باز می‌شود و بعد از تحویل هم پشتیبانی ندارد. در اهواز سایت کل ساختار سبک، سریع و قابل توسعه تحویل داده می‌شود.',
+		),
+		array(
+			'q' => 'مالکیت دامنه و هاست به نام چه کسی ثبت می‌شود؟',
+			'a' => 'دامنه (.ir یا .com) و هاست به‌طور کامل به نام خودتان ثبت می‌شود تا مالکیت و کنترل ۱۰۰ درصدی دارایی سایت همیشه در اختیار خود شما باشد.',
+		),
+		array(
+			'q' => 'آیا با طراحی سایت، همان ماه اول در صفحه اول گوگل دیده می‌شویم؟',
+			'a' => 'ساختار فنی سئو (سرعت لود، تیتربندی درست، اسکیما، سایت‌مپ و اتصال سرچ کنسول) روی تمام پلن‌ها انجام می‌شود، اما گرفتن رتبه در کلمات پررقابت نیاز به تولید محتوا و سئوی مستمر دارد که برنامه جداگانه خودش را دارد.',
+		),
+		array(
+			'q' => 'آیا بعد از تحویل می‌توانم خودم متن، قیمت و محصولات را تغییر دهم؟',
+			'a' => 'بله؛ پنل مدیریت ساده و فارسی تحویل می‌گیرید و هنگام تحویل آموزش کامل کار با آن داده می‌شود تا برای ویرایش‌های روزمره وابسته به برنامه‌نویس نباشید.',
+		),
+		array(
+			'q' => 'اگر الان با پلن تجاری شروع کنم، بعداً می‌توانم امکانات فروشگاه یا سئو اضافه کنم؟',
+			'a' => 'بله؛ ساختار فنی سایت توسعه‌پذیر پیاده می‌شود و هر زمان کسب‌وکارتان رشد کرد می‌توانید فروشگاه، نوبت‌دهی آنلاین یا امکانات اختصاصی را بدون نیاز به ساخت مجدد اضافه کنید.',
+		),
+	);
+}
 
 /**
  * Helper to return theme image URI.

@@ -19,6 +19,11 @@ if ( is_page( array( 'contact', 'تماس-با-ما' ) ) ) {
 	return;
 }
 
+if ( is_page( array( 'website-design-pricing', 'pricing', 'تعرفه-طراحی-سایت' ) ) ) {
+	get_template_part( 'template-pricing-services' );
+	return;
+}
+
 if ( is_page( array( 'web-design', 'tarahi-site', 'website-design', 'gold-website', 'tarahi-site-tala', 'طراحی-سایت', 'طراحی-سایت-اهواز', 'طراحی-سایت-طلا-فروشی' ) ) ) {
 	get_template_part( 'template-landing-web-design' );
 	return;

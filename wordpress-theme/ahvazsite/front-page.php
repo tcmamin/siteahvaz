@@ -262,6 +262,12 @@ $client_logos = array(
 							>
 								ثبت سفارش با این برآورد ←
 							</button>
+							<a
+								href="<?php echo esc_url( home_url( '/website-design-pricing/' ) ); ?>"
+								class="flex min-h-[42px] w-full items-center justify-center rounded-full border border-white/25 px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-white/15"
+							>
+								مشاهده جدول کامل تعرفه‌ها و پکیج‌ها ←
+							</a>
 							<p class="pt-1 text-center text-[11px] text-white/85">
 								قیمت نهایی پس از جلسه بررسی نیازها و بدون هزینه پنهان تایید می‌شود.
 							</p>
