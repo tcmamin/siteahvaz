@@ -253,11 +253,13 @@ function ahvazsite_get_landing_defaults() {
 			),
 		),
 		'cta_badge'            => 'مشاوره رایگان طراحی سایت',
-		'cta_title'            => 'آماده‌اید سایت حرفه‌ای کسب‌وکار خود را اصولی راه‌اندازی کنید؟',
+		'cta_title'            => 'آماده راه‌اندازی سایت حرفه‌ای هستید؟',
 		'cta_desc'             => 'بگویید چه کسب‌وکاری دارید و چه هدفی دنبال می‌کنید؛ برآورد شفاف هزینه و زمان را بدون فروش امکانات اضافه دریافت کنید.',
 		'form_brief_label'     => 'نوع سایت مورد نیاز *',
 		'form_brief_ph'        => 'شرکتی، فروشگاهی، خدماتی...',
 		'form_success_msg'     => 'درخواست مشاوره طراحی سایت شما ثبت شد؛ کارشناسان ما به‌زودی تماس می‌گیرند.',
+		'catalog_url'          => '',
+		'catalog_text'         => 'دانلود کاتالوگ',
 	);
 }
 
@@ -324,7 +326,7 @@ add_action( 'admin_enqueue_scripts', 'ahvazsite_landing_admin_assets' );
 function ahvazsite_add_landing_metabox() {
 	add_meta_box(
 		'ahv_landing_metabox',
-		'مدیریت محتوای لندینگ پیج (مخصوص قالب لندینگ اختصاصی)',
+		'مدیریت محتوای لندینگ پیج (مخصوص قالب‌های لندینگ)',
 		'ahvazsite_render_landing_metabox',
 		'page',
 		'normal',
@@ -338,7 +340,7 @@ function ahvazsite_render_landing_metabox( $post ) {
 	$data    = ahvazsite_get_landing_data( $post->ID );
 	$noindex = get_post_meta( $post->ID, '_ahv_landing_noindex', true );
 	$tpl     = get_page_template_slug( $post->ID );
-	$is_mod  = ( 'template-landing-modular.php' === $tpl );
+	$is_mod  = in_array( $tpl, array( 'template-landing-modular.php', 'template-landing-web-design.php' ), true );
 	?>
 	<style>
 		.ahv-mb{direction:rtl;font-family:inherit;color:#1d2327}
@@ -364,9 +366,9 @@ function ahvazsite_render_landing_metabox( $post ) {
 		<div class="ahv-mb-notice">
 			<span>
 				<?php if ( $is_mod ) : ?>
-					<strong>فعال:</strong> این برگه از قالب <code>لندینگ اختصاصی (قابل ویرایش با متاباکس)</code> استفاده می‌کند و تمام بخش‌های زیر مستقیماً نمایش داده می‌شوند.
+					<strong>فعال:</strong> این برگه از قالب لندینگ متصل به متاباکس استفاده می‌کند و مقادیر ذخیره‌شده در بخش‌های زیر مستقیماً روی صفحه اعمال می‌شوند (فیلدهای خالی از متن پیش‌فرض قالب استفاده می‌کنند).
 				<?php else : ?>
-					برای استفاده از این متاباکس‌ها، در ستون سمت چپ (تنظیمات برگه) <strong>قالب (Template)</strong> را روی <code>لندینگ اختصاصی (قابل ویرایش با متاباکس)</code> قرار دهید. فیلدهای خالی از متن پیش‌فرض استفاده می‌کنند.
+					برای استفاده از این متاباکس‌ها، در ستون سمت چپ (تنظیمات برگه) <strong>قالب (Template)</strong> را روی <code>لندینگ طراحی سایت حرفه‌ای</code> یا <code>لندینگ اختصاصی (قابل ویرایش با متاباکس)</code> قرار دهید. فیلدهای خالی از متن پیش‌فرض استفاده می‌کنند.
 				<?php endif; ?>
 			</span>
 			<label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;">
@@ -821,6 +823,17 @@ function ahvazsite_render_landing_metabox( $post ) {
 				<div class="ahv-mb-field">
 					<label>پیام موفقیت ثبت فرم</label>
 					<input type="text" name="ahv_lp[form_success_msg]" value="<?php echo esc_attr( $data['form_success_msg'] ); ?>" />
+				</div>
+				<div class="ahv-mb-field">
+					<label>متن دکمه دانلود کاتالوگ</label>
+					<input type="text" name="ahv_lp[catalog_text]" value="<?php echo esc_attr( $data['catalog_text'] ); ?>" />
+				</div>
+				<div class="ahv-mb-field">
+					<label>لینک فایل کاتالوگ (PDF)</label>
+					<div class="ahv-mb-media-row">
+						<input type="url" dir="ltr" name="ahv_lp[catalog_url]" value="<?php echo esc_attr( $data['catalog_url'] ); ?>" placeholder="https://..." />
+						<button type="button" class="button ahv-mb-pick-img">انتخاب فایل</button>
+					</div>
 				</div>
 			</div>
 		</div>

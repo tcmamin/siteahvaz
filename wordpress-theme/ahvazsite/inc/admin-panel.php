@@ -441,6 +441,94 @@ function ahvazsite_render_settings_page() {
 }
 
 function ahvazsite_render_leads_page() {
+	$lead_id = isset( $_GET['lead_id'] ) ? absint( $_GET['lead_id'] ) : 0;
+	if ( $lead_id ) {
+		$lead = get_post( $lead_id );
+		ahvazsite_render_admin_styles();
+		$back_url = admin_url( 'admin.php?page=ahvazsite-leads' );
+		if ( ! $lead || 'ahvazsite_lead' !== $lead->post_type ) {
+			?>
+			<div class="ahv-admin-wrap">
+				<div class="ahv-card" style="padding:32px;text-align:center;">
+					<p style="margin-bottom:14px;color:#b42318;font-weight:700;">درخواست مورد نظر یافت نشد.</p>
+					<a href="<?php echo esc_url( $back_url ); ?>" class="ahv-btn-light">بازگشت به لیست درخواست‌ها</a>
+				</div>
+			</div>
+			<?php
+			return;
+		}
+		$contact    = get_post_meta( $lead->ID, '_lead_contact', true );
+		$service    = get_post_meta( $lead->ID, '_lead_service', true );
+		$page_url   = get_post_meta( $lead->ID, '_lead_page_url', true );
+		$page_title = get_post_meta( $lead->ID, '_lead_page_title', true );
+		$status     = get_post_meta( $lead->ID, '_lead_status', true ) ?: 'new';
+		$done_url   = wp_nonce_url( admin_url( 'admin-post.php?action=ahvazsite_lead_action&op=done&lead_id=' . $lead->ID ), 'ahvazsite_lead_action' );
+		$del_url    = wp_nonce_url( admin_url( 'admin-post.php?action=ahvazsite_lead_action&op=delete&lead_id=' . $lead->ID ), 'ahvazsite_lead_action' );
+		$date_str   = function_exists( 'ahvazsite_jalali_date' ) ? ahvazsite_jalali_date( $lead->ID ) : get_the_date( 'Y/m/d', $lead->ID );
+		$time_str   = get_the_time( 'H:i', $lead->ID );
+		?>
+		<div class="ahv-admin-wrap">
+			<div class="ahv-header">
+				<div>
+					<h1>جزئیات درخواست #<?php echo (int) $lead->ID; ?></h1>
+					<p>ثبت‌شده در <?php echo esc_html( $date_str . ( $time_str ? ' · ساعت ' . $time_str : '' ) ); ?></p>
+				</div>
+				<a href="<?php echo esc_url( $back_url ); ?>" class="ahv-btn-light" style="background:#fff;color:#071933;">← بازگشت به لیست</a>
+			</div>
+
+			<div class="ahv-card" style="margin-top:20px;padding:24px;">
+				<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px;">
+					<div style="background:#F7FAFF;border:1px solid rgba(7,25,51,0.08);border-radius:12px;padding:14px;">
+						<div style="font-size:12px;color:#6E6E73;margin-bottom:4px;">نام و نام خانوادگی</div>
+						<div style="font-size:15px;font-weight:700;color:#071933;"><?php echo esc_html( $lead->post_title ); ?></div>
+					</div>
+					<div style="background:#F7FAFF;border:1px solid rgba(7,25,51,0.08);border-radius:12px;padding:14px;">
+						<div style="font-size:12px;color:#6E6E73;margin-bottom:4px;">شماره تماس / ایمیل</div>
+						<div dir="ltr" style="font-size:15px;font-weight:700;color:#071933;text-align:right;"><?php echo esc_html( $contact ?: '—' ); ?></div>
+					</div>
+					<div style="background:#F7FAFF;border:1px solid rgba(7,25,51,0.08);border-radius:12px;padding:14px;">
+						<div style="font-size:12px;color:#6E6E73;margin-bottom:4px;">وضعیت پیگیری</div>
+						<div>
+							<?php if ( 'done' === $status ) : ?>
+								<span class="ahv-badge-done">پیگیری شده</span>
+							<?php else : ?>
+								<span class="ahv-badge-new">جدید</span>
+							<?php endif; ?>
+						</div>
+					</div>
+					<div style="background:#F7FAFF;border:1px solid rgba(7,25,51,0.08);border-radius:12px;padding:14px;">
+						<div style="font-size:12px;color:#6E6E73;margin-bottom:4px;">حوزه پروژه</div>
+						<div style="font-size:14px;font-weight:600;color:#071933;"><?php echo esc_html( $service ?: '—' ); ?></div>
+					</div>
+				</div>
+
+				<div style="background:#F7FAFF;border:1px solid rgba(7,25,51,0.08);border-radius:12px;padding:14px;margin-bottom:16px;">
+					<div style="font-size:12px;color:#6E6E73;margin-bottom:4px;">صفحه مبدا</div>
+					<?php if ( $page_url ) : ?>
+						<a href="<?php echo esc_url( $page_url ); ?>" target="_blank" rel="noopener" style="color:#0071E3;font-weight:600;text-decoration:underline;"><?php echo esc_html( $page_title ?: $page_url ); ?></a>
+						<div dir="ltr" style="font-size:12px;color:#6E6E73;margin-top:4px;text-align:right;"><?php echo esc_html( $page_url ); ?></div>
+					<?php else : ?>
+						<span style="color:#6E6E73;">—</span>
+					<?php endif; ?>
+				</div>
+
+				<div style="background:#F7FAFF;border:1px solid rgba(7,25,51,0.08);border-radius:12px;padding:14px;margin-bottom:20px;">
+					<div style="font-size:12px;color:#6E6E73;margin-bottom:6px;">توضیحات درخواست</div>
+					<div style="font-size:14px;line-height:1.9;color:#071933;"><?php echo $lead->post_content ? nl2br( esc_html( $lead->post_content ) ) : '—'; ?></div>
+				</div>
+
+				<div style="display:flex;gap:10px;flex-wrap:wrap;">
+					<?php if ( 'done' !== $status ) : ?>
+						<a href="<?php echo esc_url( $done_url ); ?>" class="ahv-btn-light" style="background:#0071E3;color:#fff;">تایید پیگیری</a>
+					<?php endif; ?>
+					<a href="<?php echo esc_url( $del_url ); ?>" class="ahv-btn-light" style="background:#feecec;color:#b42318;" onclick="return confirm('حذف شود؟');">حذف درخواست</a>
+				</div>
+			</div>
+		</div>
+		<?php
+		return;
+	}
+
 	$leads = get_posts(
 		array(
 			'post_type'      => 'ahvazsite_lead',
@@ -455,7 +543,7 @@ function ahvazsite_render_leads_page() {
 		<div class="ahv-header">
 			<div>
 				<h1>درخواست‌های مشاوره و سفارش</h1>
-				<p>تمام پیام‌های ثبت‌شده از فرم سریع صفحه اصلی، مودال و صفحه تماس با ما</p>
+				<p>برای دیدن جزئیات کامل هر درخواست، روی دکمه «مشاهده» کلیک کنید.</p>
 			</div>
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=ahvazsite-settings' ) ); ?>" class="ahv-btn-light" style="background:#fff;color:#071933;">تنظیمات قالب</a>
 		</div>
@@ -468,9 +556,8 @@ function ahvazsite_render_leads_page() {
 					<thead>
 						<tr>
 							<th>نام و نام خانوادگی</th>
-							<th>شماره تماس / ایمیل</th>
-							<th>حوزه پروژه</th>
-							<th>توضیحات</th>
+							<th>شماره تماس</th>
+							<th>تاریخ ثبت</th>
 							<th>وضعیت</th>
 							<th>عملیات</th>
 						</tr>
@@ -478,17 +565,17 @@ function ahvazsite_render_leads_page() {
 					<tbody>
 						<?php foreach ( $leads as $lead ) : ?>
 							<?php
-							$contact = get_post_meta( $lead->ID, '_lead_contact', true );
-							$service = get_post_meta( $lead->ID, '_lead_service', true );
-							$status  = get_post_meta( $lead->ID, '_lead_status', true ) ?: 'new';
+							$contact  = get_post_meta( $lead->ID, '_lead_contact', true );
+							$status   = get_post_meta( $lead->ID, '_lead_status', true ) ?: 'new';
+							$view_url = admin_url( 'admin.php?page=ahvazsite-leads&lead_id=' . $lead->ID );
 							$done_url = wp_nonce_url( admin_url( 'admin-post.php?action=ahvazsite_lead_action&op=done&lead_id=' . $lead->ID ), 'ahvazsite_lead_action' );
 							$del_url  = wp_nonce_url( admin_url( 'admin-post.php?action=ahvazsite_lead_action&op=delete&lead_id=' . $lead->ID ), 'ahvazsite_lead_action' );
+							$date_str = function_exists( 'ahvazsite_jalali_date' ) ? ahvazsite_jalali_date( $lead->ID ) : get_the_date( 'Y/m/d', $lead->ID );
 							?>
 							<tr>
 								<td><strong><?php echo esc_html( $lead->post_title ); ?></strong></td>
 								<td dir="ltr" style="text-align:right;"><?php echo esc_html( $contact ); ?></td>
-								<td><?php echo esc_html( $service ); ?></td>
-								<td><?php echo esc_html( $lead->post_content ); ?></td>
+								<td style="color:#42526E;font-size:12.5px;"><?php echo esc_html( $date_str ); ?></td>
 								<td>
 									<?php if ( 'done' === $status ) : ?>
 										<span class="ahv-badge-done">پیگیری شده</span>
@@ -497,6 +584,7 @@ function ahvazsite_render_leads_page() {
 									<?php endif; ?>
 								</td>
 								<td style="white-space:nowrap;">
+									<a href="<?php echo esc_url( $view_url ); ?>" class="ahv-btn-light" style="background:#EBF3FE;color:#0071E3;">مشاهده</a>
 									<?php if ( 'done' !== $status ) : ?>
 										<a href="<?php echo esc_url( $done_url ); ?>" class="ahv-btn-light">تایید پیگیری</a>
 									<?php endif; ?>

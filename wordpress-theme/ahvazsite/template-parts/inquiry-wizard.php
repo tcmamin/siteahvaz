@@ -5,11 +5,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $wiz_args    = isset( $args ) && is_array( $args ) ? $args : array();
 $is_compact  = ! empty( $wiz_args['compact'] );
+$is_simple   = ! empty( $wiz_args['simple'] );
 $success_msg = ! empty( $wiz_args['success_msg'] ) ? $wiz_args['success_msg'] : 'درخواست شما ثبت شد؛ به‌زودی با شما تماس می‌گیریم.';
 $card_class  = ! empty( $wiz_args['card_class'] ) ? $wiz_args['card_class'] : 'mt-6 rounded-[24px] border border-[#071933]/10 bg-white/95 p-6 shadow-[0_14px_40px_rgba(7,25,51,0.04)] sm:p-8';
 $grid_cols_1 = $is_compact ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4';
+$page_title  = get_the_title() ?: 'لندینگ';
+$page_url    = get_permalink() ?: home_url( '/' );
 ?>
 <div id="inline-contact-box" class="<?php echo esc_attr( $card_class ); ?>">
+	<?php if ( $is_simple ) : ?>
+		<div data-consult-form-wrap>
+			<form data-inquiry-form novalidate>
+				<input type="hidden" id="inline-service" name="service" value="<?php echo esc_attr( $page_title ); ?>" />
+				<input type="hidden" id="inline-brief" name="brief" value="<?php echo esc_attr( 'درخواست مشاوره از صفحه: ' . $page_title ); ?>" />
+				<input type="hidden" name="page_url" value="<?php echo esc_url( $page_url ); ?>" />
+				<input type="hidden" name="page_title" value="<?php echo esc_attr( $page_title ); ?>" />
+
+				<div class="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-end">
+					<div class="sm:col-span-4">
+						<label for="inline-name" class="mb-1.5 block text-[12px] font-semibold text-[#071933]">نام و نام خانوادگی *</label>
+						<input id="inline-name" name="name" type="text" required placeholder="نام یا نام مجموعه" class="min-h-[48px] w-full rounded-xl border border-[#071933]/12 bg-[#F7FAFF] px-4 text-[13px] text-[#071933] focus:border-[#0071E3] focus:bg-white focus:outline-none" />
+					</div>
+					<div class="sm:col-span-4">
+						<label for="inline-contact" class="mb-1.5 block text-[12px] font-semibold text-[#071933]">شماره تماس *</label>
+						<input id="inline-contact" name="contact" type="text" dir="ltr" required placeholder="0916..." class="min-h-[48px] w-full rounded-xl border border-[#071933]/12 bg-[#F7FAFF] px-4 text-right text-[13px] text-[#071933] focus:border-[#0071E3] focus:bg-white focus:outline-none" />
+					</div>
+					<div class="sm:col-span-4">
+						<button type="submit" class="min-h-[48px] w-full cursor-pointer rounded-xl bg-[#0071E3] px-5 text-[13.5px] font-bold text-white transition-colors hover:bg-[#005BB5]">
+							درخواست مشاوره رایگان
+						</button>
+					</div>
+				</div>
+
+				<p data-form-error class="mt-3 hidden rounded-xl bg-red-50 px-3 py-2 text-[12px] font-medium text-red-700"></p>
+			</form>
+		</div>
+	<?php else : ?>
 	<div data-consult-form-wrap data-lp-wizard>
 		<div class="mb-6">
 			<div class="flex items-center justify-between gap-2 text-[12px] font-semibold text-[#6E6E73]">
@@ -129,6 +160,7 @@ $grid_cols_1 = $is_compact ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'grid gri
 			</div>
 		</form>
 	</div>
+	<?php endif; ?>
 
 	<div data-consult-success class="hidden py-4 text-center">
 		<div class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#0071E3]/10 text-[#0071E3]">
