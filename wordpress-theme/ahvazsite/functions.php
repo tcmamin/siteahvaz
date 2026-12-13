@@ -15,6 +15,7 @@ require_once get_template_directory() . '/template-parts/studio-data.php';
 require_once get_template_directory() . '/inc/admin-ui.php';
 require_once get_template_directory() . '/inc/admin-panel.php';
 require_once get_template_directory() . '/inc/landing-metaboxes.php';
+require_once get_template_directory() . '/inc/portfolio.php';
 require_once get_template_directory() . '/inc/team-lock.php';
 require_once get_template_directory() . '/inc/roadmap.php';
 

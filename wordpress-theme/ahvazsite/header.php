@@ -15,28 +15,54 @@ $is_blog    = ( is_home() && ! is_front_page() ) || is_singular( 'post' ) || is_
 $is_about   = is_page( array( 'about', 'درباره-ما' ) );
 $is_contact = is_page( array( 'contact', 'تماس-با-ما' ) );
 
-$nav_items = array(
-	array(
-		'label'  => 'صفحه اصلی',
-		'url'    => home_url( '/' ),
-		'active' => $is_home,
-	),
-	array(
-		'label'  => 'بلاگ',
-		'url'    => ahvazsite_posts_url(),
-		'active' => $is_blog,
-	),
-	array(
-		'label'  => 'درباره ما',
-		'url'    => home_url( '/about/' ),
-		'active' => $is_about,
-	),
-	array(
-		'label'  => 'تماس با ما',
-		'url'    => home_url( '/contact/' ),
-		'active' => $is_contact,
-	),
-);
+$nav_items = array();
+$locations = get_nav_menu_locations();
+if ( ! empty( $locations['primary'] ) ) {
+	$menu_obj = wp_get_nav_menu_object( $locations['primary'] );
+	$raw_menu = $menu_obj ? wp_get_nav_menu_items( $menu_obj->term_id ) : array();
+	if ( ! empty( $raw_menu ) && ! is_wp_error( $raw_menu ) ) {
+		$req_path = trailingslashit( strtok( home_url( add_query_arg( array() ) ), '?' ) );
+		foreach ( $raw_menu as $m_item ) {
+			if ( 0 !== (int) $m_item->menu_item_parent ) {
+				continue;
+			}
+			$item_url  = (string) $m_item->url;
+			$item_path = trailingslashit( strtok( $item_url, '?' ) );
+			$is_act    = ( $item_path === $req_path )
+				|| ( (int) $m_item->object_id > 0 && (int) $m_item->object_id === get_queried_object_id() );
+			$nav_items[] = array(
+				'label'  => $m_item->title,
+				'url'    => $item_url,
+				'active' => $is_act,
+			);
+		}
+	}
+}
+
+if ( empty( $nav_items ) ) {
+	$nav_items = array(
+		array(
+			'label'  => 'صفحه اصلی',
+			'url'    => home_url( '/' ),
+			'active' => $is_home,
+		),
+		array(
+			'label'  => 'بلاگ',
+			'url'    => ahvazsite_posts_url(),
+			'active' => $is_blog,
+		),
+		array(
+			'label'  => 'درباره ما',
+			'url'    => home_url( '/about/' ),
+			'active' => $is_about,
+		),
+		array(
+			'label'  => 'تماس با ما',
+			'url'    => home_url( '/contact/' ),
+			'active' => $is_contact,
+		),
+	);
+}
 ?><!doctype html>
 <html <?php language_attributes(); ?> dir="rtl">
 <head>
@@ -66,8 +92,8 @@ $nav_items = array(
 <?php wp_body_open(); ?>
 <div data-scroll-progress class="ahv-scroll-progress" aria-hidden="true"></div>
 
-<header class="fixed inset-x-0 top-3 z-50 px-2.5 sm:top-4 sm:px-6">
-	<div class="relative mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-2 rounded-full border border-black/[0.06] bg-white/95 px-2.5 shadow-[0_10px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:h-[62px] sm:gap-6 sm:px-6 md:gap-8">
+<header class="fixed inset-x-0 top-3 z-50 mx-auto max-w-[1240px] px-4 sm:top-4 sm:px-6">
+	<div class="relative flex h-14 w-full items-center justify-between gap-2 rounded-full border border-black/[0.06] bg-white/75 px-2.5 shadow-[0_10px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:h-[62px] sm:gap-6 sm:px-6 md:gap-8">
 		<a
 			href="<?php echo esc_url( home_url( '/' ) ); ?>"
 			class="absolute left-1/2 -translate-x-1/2 inline-flex shrink-0 items-center transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0071E3] md:static md:order-1 md:translate-x-0 md:border-l md:border-black/[0.08] md:pl-7"
