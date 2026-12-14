@@ -1574,12 +1574,15 @@ h1, h2, h3, h4 {
 .ahv-blog-carousel-track {
   display: flex;
   gap: 20px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
+  overflow-x: hidden;
   scrollbar-width: none;
   -ms-overflow-style: none;
   padding: 6px 2px 18px;
+}
+.ahv-blog-carousel-track.is-scrollable {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
 }
 .ahv-blog-carousel-track::-webkit-scrollbar {
   display: none;
@@ -1722,6 +1725,15 @@ h1, h2, h3, h4 {
 
 .ahv-pr-vs-row:hover {
   background-color: rgba(0, 113, 227, 0.045);
+}
+
+@media (min-width: 1024px) {
+  .ahv-sticky-sidebar {
+    top: 104px;
+  }
+  body.admin-bar .ahv-sticky-sidebar {
+    top: 136px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

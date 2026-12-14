@@ -664,6 +664,26 @@
     var nextBtn = wrap.querySelector('[data-blog-carousel-next]');
     if (!track) return;
 
+    function enableScroll() {
+      if (!track.classList.contains('is-scrollable')) {
+        track.classList.add('is-scrollable');
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      var bcIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            enableScroll();
+            bcIo.unobserve(wrap);
+          }
+        });
+      }, { rootMargin: '120px 0px' });
+      bcIo.observe(wrap);
+    } else {
+      enableScroll();
+    }
+
     function getStep() {
       var item = track.querySelector('.ahv-blog-carousel-item');
       return item ? item.getBoundingClientRect().width + 20 : 360;
@@ -671,11 +691,13 @@
 
     if (prevBtn) {
       prevBtn.addEventListener('click', function () {
+        enableScroll();
         track.scrollBy({ left: getStep(), behavior: 'smooth' });
       });
     }
     if (nextBtn) {
       nextBtn.addEventListener('click', function () {
+        enableScroll();
         track.scrollBy({ left: -getStep(), behavior: 'smooth' });
       });
     }

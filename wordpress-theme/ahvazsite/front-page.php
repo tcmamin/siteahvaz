@@ -93,14 +93,14 @@ $client_logos = array(
 
 				<div class="lg:col-span-6">
 					<div class="relative mx-auto w-full max-w-[580px]">
-						<div class="relative overflow-hidden rounded-[28px] border border-[#071933]/10 bg-white/90 p-3 shadow-[0_28px_70px_rgba(7,25,51,0.12)] backdrop-blur-xl sm:p-4">
+						<div class="relative overflow-hidden rounded-[28px] border border-[#071933]/10 bg-white/95 p-3 shadow-[0_28px_70px_rgba(7,25,51,0.12)] sm:p-4">
 							<img
 								src="<?php echo ahvazsite_img( 'hero_showcase.jpg' ) . '?v=2'; ?>"
 								alt="طراحی رابط کاربری دسکتاپ و موبایل در استودیوی اهواز سایت"
 								width="800"
 								height="598"
 								fetchpriority="high"
-								decoding="sync"
+								decoding="async"
 								class="h-auto w-full rounded-[20px] object-cover"
 							/>
 							<div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F4F8FF] px-4 py-2.5 text-[12px]">

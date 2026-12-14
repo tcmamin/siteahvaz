@@ -82,9 +82,24 @@ if ( empty( $nav_items ) ) {
 	<?php endif; ?>
 	<link rel="icon" href="<?php echo ahvazsite_img( 'logo.png' ); ?>" type="image/png">
 	<link rel="preload" href="<?php echo esc_url( get_template_directory_uri() . '/assets/fonts/IRANSansWeb-FaNum.woff2' ); ?>" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="<?php echo esc_url( get_template_directory_uri() . '/assets/fonts/IRANSansWeb-FaNum-Medium.woff2' ); ?>" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" href="<?php echo esc_url( get_template_directory_uri() . '/assets/fonts/IRANSansWeb-FaNum-Bold.woff2' ); ?>" as="font" type="font/woff2" crossorigin>
-	<?php if ( $is_home ) : ?>
-		<link rel="preload" href="<?php echo ahvazsite_img( 'hero_showcase.jpg' ) . '?v=2'; ?>" as="image" fetchpriority="high">
+	<?php
+	$lcp_preload_url = '';
+	if ( $is_home ) {
+		$lcp_preload_url = ahvazsite_img( 'hero_showcase.jpg' ) . '?v=2';
+	} elseif ( $is_contact ) {
+		$lcp_preload_url = ahvazsite_img( 'contact_studio.jpg' );
+	} elseif ( $is_about && function_exists( 'ahvazsite_get_about_images' ) ) {
+		$about_imgs      = ahvazsite_get_about_images();
+		$lcp_preload_url = ! empty( $about_imgs['main'] ) ? $about_imgs['main'] : '';
+	} elseif ( is_singular( array( 'post', 'portfolio' ) ) ) {
+		$lcp_size        = is_singular( 'portfolio' ) ? 'full' : 'large';
+		$lcp_preload_url = (string) get_the_post_thumbnail_url( get_queried_object_id(), $lcp_size );
+	}
+	if ( '' !== $lcp_preload_url ) :
+		?>
+		<link rel="preload" href="<?php echo esc_url( $lcp_preload_url ); ?>" as="image" fetchpriority="high">
 	<?php endif; ?>
 	<?php wp_head(); ?>
 </head>
@@ -103,6 +118,7 @@ if ( empty( $nav_items ) ) {
 				alt="<?php echo esc_attr( $contact['brandFa'] ); ?>"
 				width="146"
 				height="36"
+				decoding="async"
 				class="h-6 w-auto object-contain sm:h-9"
 			/>
 		</a>

@@ -51,33 +51,52 @@ function ahvazsite_setup() {
 add_action( 'after_setup_theme', 'ahvazsite_setup' );
 
 /**
+ * Lightweight CSS minifier for inline theme stylesheets (strips comments & excess whitespace).
+ */
+function ahvazsite_minify_css( $css ) {
+	$css = preg_replace( '!/\*[^*]*\*+([^/][^*]*\*+)*/!', '', (string) $css );
+	$css = preg_replace( '/\s+/', ' ', (string) $css );
+	$css = preg_replace( '/\s*([{};:,>~])\s*/', '$1', (string) $css );
+	$css = str_replace( ';}', '}', (string) $css );
+	return trim( (string) $css );
+}
+
+/**
  * Enqueue pure CSS and Vanilla JS theme assets with cache-busting.
  */
 function ahvazsite_enqueue_assets() {
 	$theme_dir = get_template_directory();
 	$theme_uri = get_template_directory_uri();
 
-	$inline_css = '';
 	$fonts_path = $theme_dir . '/assets/fonts.css';
 	if ( file_exists( $fonts_path ) ) {
-		$fonts_raw   = file_get_contents( $fonts_path );
-		$inline_css .= str_replace( './fonts/', $theme_uri . '/assets/fonts/', $fonts_raw ) . "\n";
+		$fonts_raw = str_replace( './fonts/', $theme_uri . '/assets/fonts/', (string) file_get_contents( $fonts_path ) );
+		$fonts_min = ahvazsite_minify_css( $fonts_raw );
+		if ( '' !== $fonts_min ) {
+			wp_register_style( 'ahvazsite-fonts-inline', false, array(), (string) filemtime( $fonts_path ) );
+			wp_enqueue_style( 'ahvazsite-fonts-inline' );
+			wp_add_inline_style( 'ahvazsite-fonts-inline', $fonts_min );
+		}
 	}
 
 	$css_path = $theme_dir . '/assets/ahvazsite.css';
 	if ( file_exists( $css_path ) ) {
-		$inline_css .= file_get_contents( $css_path ) . "\n";
+		wp_enqueue_style(
+			'ahvazsite-main-style',
+			$theme_uri . '/assets/ahvazsite.css',
+			array(),
+			(string) filemtime( $css_path )
+		);
 	}
 
 	$motion_path = $theme_dir . '/assets/motion.css';
 	if ( file_exists( $motion_path ) ) {
-		$inline_css .= file_get_contents( $motion_path );
-	}
-
-	if ( '' !== $inline_css ) {
-		wp_register_style( 'ahvazsite-inline-bundle', false, array(), AHVAZSITE_VERSION );
-		wp_enqueue_style( 'ahvazsite-inline-bundle' );
-		wp_add_inline_style( 'ahvazsite-inline-bundle', $inline_css );
+		wp_enqueue_style(
+			'ahvazsite-motion-style',
+			$theme_uri . '/assets/motion.css',
+			array( 'ahvazsite-main-style' ),
+			(string) filemtime( $motion_path )
+		);
 	}
 
 	$js_path = $theme_dir . '/assets/ahvazsite.js';
@@ -130,9 +149,46 @@ function ahvazsite_dequeue_bloat() {
 	wp_dequeue_style( 'wp-block-library' );
 	wp_dequeue_style( 'wp-block-library-theme' );
 	wp_dequeue_style( 'global-styles' );
+	wp_deregister_style( 'global-styles' );
 	wp_dequeue_style( 'classic-theme-styles' );
+
+	// Remove 330KB+ admin-only wp-i18n/Rank Math Persian JSON from public visitor HTML.
+	if ( ! is_user_logged_in() ) {
+		wp_dequeue_script( 'wp-i18n' );
+		wp_deregister_script( 'wp-i18n' );
+		wp_dequeue_script( 'wp-hooks' );
+		wp_deregister_script( 'wp-hooks' );
+	}
 }
-add_action( 'wp_enqueue_scripts', 'ahvazsite_dequeue_bloat', 100 );
+add_action( 'wp_enqueue_scripts', 'ahvazsite_dequeue_bloat', 999 );
+add_action( 'wp_print_scripts', 'ahvazsite_dequeue_bloat', 999 );
+add_action( 'wp_print_footer_scripts', 'ahvazsite_dequeue_bloat', 1 );
+remove_action( 'wp_enqueue_scripts', 'wp_enqueue_global_styles' );
+remove_action( 'wp_footer', 'wp_enqueue_global_styles', 1 );
+
+/**
+ * Ensure images inside article/page content use native lazy loading and async decoding.
+ */
+function ahvazsite_optimize_content_images( $content ) {
+	if ( is_admin() || false === strpos( (string) $content, '<img' ) ) {
+		return $content;
+	}
+	return preg_replace_callback(
+		'/<img\b[^>]*>/i',
+		static function ( $m ) {
+			$tag = $m[0];
+			if ( false === stripos( $tag, 'loading=' ) && false === stripos( $tag, 'fetchpriority=' ) ) {
+				$tag = preg_replace( '/<img\b/i', '<img loading="lazy"', $tag, 1 );
+			}
+			if ( false === stripos( $tag, 'decoding=' ) ) {
+				$tag = preg_replace( '/<img\b/i', '<img decoding="async"', $tag, 1 );
+			}
+			return $tag;
+		},
+		(string) $content
+	);
+}
+add_filter( 'the_content', 'ahvazsite_optimize_content_images', 20 );
 
 add_filter( 'rank_math/json_ld', '__return_empty_array', 99 );
 

@@ -1,44 +1,8 @@
 @import "tailwindcss";
 @source "../wordpress-theme/ahvazsite";
 
-@font-face {
-  font-family: "IRANSans";
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: local("IRANSansX Light"), local("IRANSans Light"), local("IRANSansWeb Light"),
-    url("https://cdn.jsdelivr.net/npm/iransans@1.0.0/woff2/IRANSansWeb_Light.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "IRANSans";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: local("IRANSansX"), local("IRANSans"), local("IRANSansWeb"),
-    url("https://cdn.jsdelivr.net/npm/iransans@1.0.0/woff2/IRANSansWeb.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "IRANSans";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: local("IRANSansX Medium"), local("IRANSans Medium"), local("IRANSansWeb Medium"),
-    url("https://cdn.jsdelivr.net/npm/iransans@1.0.0/woff2/IRANSansWeb_Medium.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "IRANSans";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: local("IRANSansX Bold"), local("IRANSans Bold"), local("IRANSansWeb Bold"),
-    url("https://cdn.jsdelivr.net/npm/iransans@1.0.0/woff2/IRANSansWeb_Bold.woff2") format("woff2");
-}
-
 @theme {
-  --font-sans: "IRANSans", "IRANSansX", "IRANSansWeb", "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "IRANSansFaNum", "IRANSans", "IRANSansX", "IRANSansWeb", Tahoma, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --color-apple-canvas: #ffffff;
   --color-apple-surface: #f5f5f7;
   --color-apple-dark: #000000;

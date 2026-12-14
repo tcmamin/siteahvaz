@@ -82,7 +82,7 @@ while ( have_posts() ) :
 								?>
 								<?php if ( $thumb_url ) : ?>
 									<a href="<?php echo esc_url( $full_url ); ?>" target="_blank" rel="noopener" class="group block aspect-[16/10] overflow-hidden rounded-2xl border border-[#071933]/[0.08] bg-white">
-										<img src="<?php echo esc_url( $thumb_url ); ?>" alt="<?php echo esc_attr( $alt ); ?>" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+										<img src="<?php echo esc_url( $thumb_url ); ?>" alt="<?php echo esc_attr( $alt ); ?>" width="640" height="400" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
 									</a>
 								<?php endif; ?>
 							<?php endforeach; ?>

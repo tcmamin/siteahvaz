@@ -372,6 +372,8 @@ $process_steps = array(
 							<img
 								src="<?php echo esc_url( $spotlight_case['img'] ); ?>"
 								alt="<?php echo esc_attr( $spotlight_case['title'] ); ?>"
+								width="768"
+								height="480"
 								loading="lazy"
 								decoding="async"
 								class="aspect-[16/10] w-full rounded-[18px] object-cover"
@@ -478,6 +480,8 @@ $process_steps = array(
 										<img
 											src="<?php echo esc_url( $stype['sample']['img'] ); ?>"
 											alt="<?php echo esc_attr( $stype['sample']['title'] ); ?>"
+											width="768"
+											height="480"
 											loading="lazy"
 											decoding="async"
 											class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

@@ -156,7 +156,7 @@ $client_logos = array(
 
 			<div class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
 				<div class="overflow-hidden rounded-[24px] bg-[#F4F8FF] lg:col-span-6">
-					<img src="<?php echo esc_url( $imgs['main'] ); ?>" alt="فضای کاری مدرن استودیوی طراحی اهواز سایت" width="900" height="1205" loading="lazy" decoding="async" class="h-[420px] w-full object-cover transition-transform duration-500 hover:scale-[1.03] lg:h-full" />
+					<img src="<?php echo esc_url( $imgs['main'] ); ?>" alt="فضای کاری مدرن استودیوی طراحی اهواز سایت" width="900" height="1205" fetchpriority="high" decoding="async" class="h-[420px] w-full object-cover transition-transform duration-500 hover:scale-[1.03] lg:h-full" />
 				</div>
 				<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-6">
 					<div class="ahv-sheen-card flex flex-col justify-between rounded-[24px] border border-[#071933]/[0.06] bg-[#F7FAFF] p-7 hover:-translate-y-1 hover:shadow-md">
@@ -213,7 +213,7 @@ $client_logos = array(
 					<div class="ahv-marquee-group" <?php echo 1 === $loop ? 'aria-hidden="true"' : ''; ?>>
 						<?php foreach ( $client_logos as $logo ) : ?>
 							<div dir="rtl" style="display:flex;align-items:center;justify-content:center;" class="group relative flex h-20 w-36 shrink-0 items-center justify-center rounded-2xl border border-[#071933]/[0.07] bg-white/85 p-3 shadow-xs hover:-translate-y-0.5 hover:border-[#0071E3]/35 hover:bg-white">
-								<img src="<?php echo ahvazsite_img( 'clients/' . $logo['file'] ) . '?v=2'; ?>" alt="<?php echo 0 === $loop ? esc_attr( $logo['name'] ) : ''; ?>" class="block max-h-11 w-auto max-w-[116px] object-contain opacity-90 group-hover:opacity-100" />
+								<img src="<?php echo ahvazsite_img( 'clients/' . $logo['file'] ) . '?v=2'; ?>" alt="<?php echo 0 === $loop ? esc_attr( $logo['name'] ) : ''; ?>" width="116" height="44" loading="lazy" decoding="async" class="block max-h-11 w-auto max-w-[116px] object-contain opacity-90 group-hover:opacity-100" />
 							</div>
 						<?php endforeach; ?>
 					</div>

@@ -132,7 +132,7 @@ while ( have_posts() ) :
 				</article>
 
 				<aside class="space-y-6 lg:col-span-4">
-					<div class="lg:sticky lg:top-24 space-y-6">
+					<div class="ahv-sticky-sidebar lg:sticky space-y-6">
 						<div class="rounded-[24px] bg-gradient-to-br from-[#071933] via-[#0B2D5C] to-[#0071E3] p-6 text-white shadow-[0_20px_50px_rgba(0,113,227,0.2)] sm:p-7">
 							<span class="inline-block rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#0071E3]">مشاوره تخصصی</span>
 							<h2 class="mt-4 text-[16px] font-bold leading-snug text-white sm:text-[17px]">نیاز به طراحی سایت یا سئو برای برندتان دارید؟</h2>
