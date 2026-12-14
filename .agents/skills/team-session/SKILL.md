@@ -55,6 +55,8 @@ This workspace uses `scripts/team-session.ps1` + the WordPress REST lock & run-l
      ```powershell
      powershell -ExecutionPolicy Bypass -File scripts\team-session.ps1 -Action roadmap-update -DayId <id> -NextDayJsonFile updated-day.json
      ```
+- **Google Search Console Sitemap Routine**:
+  - Whenever a session publishes a new blog article, service/pricing page, or portfolio archive/sitemap, refresh the corresponding sitemap (`post-sitemap.xml`, `page-sitemap.xml`, and/or `sitemap_index.xml`) in Google Search Console (**Indexing → Sitemaps**, non-CAPTCHA only — never click CAPTCHA-gated Request Indexing). Include this check as a routine item whenever content or pages are added.
 
 ## 2. Live Preview / Deploy & Activity Logging During Editing
 - Whenever theme files (`wordpress-theme/ahvazsite/*`) or Tailwind classes are changed and should be previewed live on `https://siteahvaz.ir/`:
