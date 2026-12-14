@@ -195,7 +195,7 @@ $process_steps = array(
 
 <!-- 1. HERO + KPI STRIP -->
 <section id="pricing-hero" class="ahv-hero-pattern relative bg-transparent pb-8 pt-28 text-[#071933] sm:pb-10 sm:pt-32 lg:pt-36">
-	<div class="relative z-10 mx-auto max-w-[1180px] px-4 text-center sm:px-6">
+	<div class="relative z-10 mx-auto max-w-[1240px] px-4 text-center sm:px-6">
 		<div data-reveal class="ahv-reveal">
 			<nav aria-label="مسیر صفحه" class="inline-flex items-center gap-2 rounded-full border border-[#071933]/10 bg-white/85 px-3.5 py-1 text-[12px] text-[#42526E]">
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="transition-colors hover:text-[#0071E3]">صفحه اصلی</a>
@@ -252,7 +252,7 @@ $process_steps = array(
 <!-- 2. LIVE PORTFOLIO PROOF (3 REAL ITEMS) -->
 <?php if ( $portfolio_query->have_posts() ) : ?>
 <section id="pricing-portfolio" class="bg-transparent py-6 md:py-10">
-	<div class="mx-auto max-w-[1180px] px-4 sm:px-6">
+	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<div data-reveal class="ahv-reveal flex flex-wrap items-end justify-between gap-3">
 			<div>
 				<p class="text-[12px] font-bold text-[#0071E3]">کیفیت اجرا قبل از قیمت</p>
@@ -308,7 +308,7 @@ $process_steps = array(
 
 <!-- 3. DEDICATED CASE STUDY SPOTLIGHT (DEEP DIVE ON ONE REAL PROJECT) -->
 <section id="pricing-spotlight" class="bg-transparent py-8 md:py-12">
-	<div class="mx-auto max-w-[1180px] px-4 sm:px-6">
+	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<div data-reveal class="ahv-reveal ahv-cta-pattern relative overflow-hidden rounded-[30px] bg-gradient-to-br from-[#071933] via-[#0B2650] to-[#0E3A7A] p-6 text-white shadow-[0_26px_70px_rgba(7,25,51,0.22)] sm:p-10 lg:p-12">
 			<div aria-hidden="true" class="ahv-pr-glow pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#0071E3]/35 blur-3xl"></div>
 			<div aria-hidden="true" class="ahv-pr-glow pointer-events-none absolute -bottom-24 right-10 h-64 w-64 rounded-full bg-[#38BDF8]/20 blur-3xl"></div>
@@ -354,14 +354,15 @@ $process_steps = array(
 							href="<?php echo esc_url( $spotlight_case['url'] ); ?>"
 							class="ahv-btn-shimmer inline-flex min-h-[44px] items-center justify-center rounded-full bg-white px-5 text-[13px] font-bold text-[#071933] transition-colors hover:bg-[#EBF3FE]"
 						>
-							مشاهده جزئیات کامل پروژه ↗
+							مشاهده جزئیات کامل پروژه ↖
 						</a>
-						<a
-							href="#pricing-inquiry"
-							class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/25 px-5 text-[13px] font-semibold text-white transition-colors hover:bg-white/10"
+						<button
+							type="button"
+							data-open-consult
+							class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border border-white/25 px-5 text-[13px] font-semibold text-white transition-colors hover:bg-white/10"
 						>
 							سفارش پروژه مشابه ←
-						</a>
+						</button>
 					</div>
 				</div>
 
@@ -400,7 +401,7 @@ $process_steps = array(
 
 <!-- 4. INTERACTIVE SITE TYPES EXPLORER (4 TABS + REAL PORTFOLIO PREVIEWS) -->
 <section id="pricing-site-types" class="bg-transparent py-8 md:py-12">
-	<div class="mx-auto max-w-[1180px] px-4 sm:px-6">
+	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<div data-reveal class="ahv-reveal text-center">
 			<p class="text-[12px] font-bold text-[#0071E3]">انتخاب هوشمند بر اساس مدل کسب‌وکار</p>
 			<h2 class="mt-1 text-[22px] font-bold text-[#071933] sm:text-[28px]">
@@ -466,7 +467,7 @@ $process_steps = array(
 										مشاهده تعرفه این مدل ↓
 									</a>
 									<a href="<?php echo esc_url( $stype['sample']['url'] ); ?>" class="inline-flex min-h-[42px] items-center rounded-full border border-[#071933]/12 bg-white px-4 text-[12.5px] font-bold text-[#071933] transition-colors hover:border-[#0071E3] hover:text-[#0071E3]">
-										مشاهده نمونه‌کار مشابه ↗
+										مشاهده نمونه‌کار مشابه ↖
 									</a>
 								</div>
 							</div>
@@ -498,7 +499,7 @@ $process_steps = array(
 
 <!-- 5. OFFICIAL 3 PRICING PLANS (25M / 45M / 99M) -->
 <section id="pricing-plans" class="scroll-mt-24 bg-transparent py-8 md:py-12">
-	<div class="mx-auto max-w-[1180px] px-4 sm:px-6">
+	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<div data-reveal class="ahv-reveal text-center">
 			<p class="text-[12px] font-bold text-[#0071E3]">پرداخت ۳ مرحله‌ای · قرارداد مکتوب</p>
 			<h2 class="mt-1 text-[22px] font-bold text-[#071933] sm:text-[30px]">
@@ -506,49 +507,41 @@ $process_steps = array(
 			</h2>
 		</div>
 
-		<div class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
+		<div class="ahv-lp-grid-3 mt-9">
 			<?php foreach ( $plans as $p_idx => $plan ) : ?>
 				<?php $featured = ! empty( $plan['featured'] ); ?>
-				<article data-reveal data-reveal-delay="<?php echo esc_attr( (string) ( $p_idx * 90 ) ); ?>" class="ahv-reveal ahv-pr-card-lift flex flex-col justify-between rounded-[24px] p-6 sm:p-7 <?php echo $featured ? 'bg-gradient-to-br from-[#071933] via-[#0B2D5C] to-[#0071E3] text-white shadow-[0_24px_60px_rgba(0,113,227,0.24)] ring-2 ring-[#0071E3]/25' : 'border border-[#071933]/[0.08] bg-white/95 text-[#071933] shadow-[0_14px_38px_rgba(7,25,51,0.04)] hover:border-[#0071E3]/30'; ?>">
+				<article data-reveal data-reveal-delay="<?php echo esc_attr( (string) ( $p_idx * 80 ) ); ?>" class="ahv-reveal ahv-lp-pkg <?php echo $featured ? 'ahv-lp-pkg-featured' : ''; ?>">
 					<div>
 						<div class="flex items-center justify-between gap-2">
-							<span class="rounded-full px-3 py-1 text-[11px] font-bold <?php echo $featured ? 'bg-white text-[#0071E3]' : 'bg-[#EBF3FE] text-[#0071E3]'; ?>">
-								<?php echo esc_html( $plan['badge'] ); ?>
-							</span>
-							<span class="text-[11.5px] <?php echo $featured ? 'text-white/75' : 'text-[#6E6E73]'; ?>">
-								<?php echo esc_html( $plan['duration'] ); ?>
-							</span>
+							<h3 class="text-[20px] font-bold <?php echo $featured ? 'text-white' : 'text-[#071933]'; ?>">
+								<?php echo esc_html( $plan['name'] ); ?>
+							</h3>
+							<?php if ( $featured ) : ?>
+								<span class="shrink-0 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#0071E3]">پیشنهاد اهواز سایت</span>
+							<?php endif; ?>
 						</div>
-
-						<h3 class="mt-4 text-[20px] font-bold <?php echo $featured ? 'text-white' : 'text-[#071933]'; ?>">
-							<?php echo esc_html( $plan['name'] ); ?>
-						</h3>
 						<p class="mt-1 text-[13px] <?php echo $featured ? 'text-white/80' : 'text-[#42526E]'; ?>">
 							<?php echo esc_html( $plan['summary'] ); ?>
 						</p>
 
-						<div class="mt-5 border-y py-4 <?php echo $featured ? 'border-white/15' : 'border-[#071933]/[0.07]'; ?>">
-							<div class="tabular-persian text-[27px] font-extrabold <?php echo $featured ? 'text-white' : 'text-[#071933]'; ?>">
-								<?php echo esc_html( $plan['price_label'] ); ?>
-							</div>
+						<div class="ahv-lp-pkg-price <?php echo $featured ? 'ahv-lp-pkg-price-dark' : ''; ?>">
+							<span class="ahv-lp-pkg-from">تعرفه</span>
+							<strong class="tabular-persian"><?php echo esc_html( $plan['price_label'] ); ?></strong>
 						</div>
 
-						<ul class="mt-5 space-y-2.5 text-[13px] leading-[1.7]">
+						<ul class="ahv-lp-pkg-list <?php echo $featured ? 'ahv-lp-pkg-list-dark' : ''; ?>">
 							<?php foreach ( $plan['features'] as $feat ) : ?>
-								<li class="flex items-center gap-2.5">
-									<span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold <?php echo $featured ? 'bg-white/20 text-white' : 'bg-[#EBF3FE] text-[#0071E3]'; ?>">✓</span>
-									<span class="<?php echo $featured ? 'text-white/95' : 'text-[#1D1D1F]'; ?>"><?php echo esc_html( $feat ); ?></span>
-								</li>
+								<li><?php echo esc_html( $feat ); ?></li>
 							<?php endforeach; ?>
 						</ul>
 					</div>
 
 					<a
 						href="<?php echo esc_attr( $contact['phoneHref'] ); ?>"
-						class="<?php echo $featured ? 'ahv-btn-shimmer bg-white text-[#071933] hover:bg-[#F0F6FF]' : 'bg-[#0071E3] text-white hover:bg-[#071933]'; ?> mt-7 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-5 text-[13px] font-bold transition-colors"
+						class="<?php echo $featured ? 'ahv-lp-pkg-btn-featured' : 'ahv-lp-pkg-btn'; ?>"
 					>
-						<span>مشاوره و سفارش</span>
-						<span dir="ltr" class="tabular-persian"><?php echo esc_html( $contact['phoneDisplay'] ); ?></span>
+						<span>درخواست مشاوره</span>
+						<span dir="ltr" class="mr-1"><?php echo esc_html( $contact['phoneDisplay'] ); ?></span>
 					</a>
 				</article>
 			<?php endforeach; ?>
@@ -567,7 +560,7 @@ $process_steps = array(
 
 <!-- 6. AHVAZSITE VS MARKET COMPARISON ("WHY WE ARE DIFFERENT") -->
 <section id="pricing-versus" class="bg-transparent py-8 md:py-12">
-	<div class="mx-auto max-w-[1180px] px-4 sm:px-6">
+	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<div data-reveal class="ahv-reveal rounded-[28px] border border-[#071933]/[0.08] bg-white/95 p-5 shadow-[0_18px_50px_rgba(7,25,51,0.05)] sm:p-9">
 			<div class="flex flex-col justify-between gap-3 md:flex-row md:items-end">
 				<div>
@@ -618,7 +611,7 @@ $process_steps = array(
 
 <!-- 7. 4-STEP ANIMATED EXECUTION & PAYMENT TIMELINE -->
 <section id="pricing-process" class="bg-transparent py-8 md:py-12">
-	<div class="mx-auto max-w-[1180px] px-4 sm:px-6">
+	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<div data-reveal class="ahv-reveal text-center">
 			<p class="text-[12px] font-bold text-[#0071E3]">روند شفاف از روز اول تا تحویل</p>
 			<h2 class="mt-1 text-[21px] font-bold text-[#071933] sm:text-[28px]">
@@ -688,7 +681,7 @@ $process_steps = array(
 
 <!-- 9. INQUIRY WIZARD -->
 <section id="pricing-inquiry" class="scroll-mt-24 bg-transparent py-6">
-	<div class="mx-auto max-w-[1180px] px-4 sm:px-6">
+	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<?php
 		get_template_part(
 			'template-parts/inquiry-wizard',
@@ -706,7 +699,7 @@ $process_steps = array(
 
 <!-- 10. COLLAPSIBLE SEO GUIDE -->
 <section id="pricing-seo-guide" class="bg-transparent pb-14 pt-4">
-	<div class="mx-auto max-w-[1180px] px-4 sm:px-6">
+	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<div id="seo-content" class="rounded-[24px] border border-[#071933]/[0.07] bg-white/95 px-5 py-6 shadow-[0_14px_38px_rgba(7,25,51,0.04)] sm:p-9">
 			<h2 class="text-[17px] font-bold leading-snug text-[#071933] sm:text-[21px]">
 				راهنمای واقعی هزینه و تعرفه طراحی سایت در اهواز

@@ -26,7 +26,7 @@ $services = ahvazsite_get_services();
 					<div>
 						<div class="text-[12px] font-bold text-[#0071E3]">دسترسی سریع</div>
 						<div class="mt-4 grid grid-cols-2 gap-2.5 text-[13px] font-medium text-[#42526E]">
-							<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="hover:text-[#0071E3]">صفحه اصلی</a>
+							<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="hover:text-[#0071E3]">طراحی سایت اهواز</a>
 							<a href="<?php echo esc_url( home_url( '/website-design-pricing/' ) ); ?>" class="hover:text-[#0071E3]">تعرفه طراحی سایت</a>
 							<a href="<?php echo esc_url( home_url( '/portfolio/' ) ); ?>" class="hover:text-[#0071E3]">نمونه‌کارها</a>
 							<a href="<?php echo esc_url( ahvazsite_posts_url() ); ?>" class="hover:text-[#0071E3]">مقالات و راهنما</a>
@@ -47,7 +47,7 @@ $services = ahvazsite_get_services();
 				</div>
 				<div class="mt-6 flex flex-wrap items-center gap-2.5">
 					<button type="button" data-open-consult class="ahv-btn-shimmer min-h-[44px] cursor-pointer rounded-full bg-white px-5 text-[13px] font-bold text-[#071933] hover:bg-[#F0F6FF]">درخواست مشاوره</button>
-					<a href="<?php echo esc_attr( $contact['phoneHref'] ); ?>" class="inline-flex min-h-[44px] items-center rounded-full border border-white/30 px-4 text-[13px] font-medium text-white hover:bg-white/15">تماس مستقیم ↗</a>
+					<a href="<?php echo esc_attr( $contact['phoneHref'] ); ?>" class="inline-flex min-h-[44px] items-center rounded-full border border-white/30 px-4 text-[13px] font-medium text-white hover:bg-white/15">تماس مستقیم ↖</a>
 				</div>
 			</div>
 		</div>
@@ -113,8 +113,7 @@ $services = ahvazsite_get_services();
 		</button>
 
 		<div data-consult-form-wrap>
-			<p class="text-[12px] font-bold text-[#0071E3]">شروع همکاری با اهواز سایت</p>
-			<h2 id="consult-modal-title" class="mt-1 text-[22px] font-bold text-[#071933]">
+			<h2 id="consult-modal-title" class="text-[22px] font-bold text-[#071933]">
 				درخواست مشاوره رایگان پروژه
 			</h2>
 			<p class="mt-1.5 text-[13px] text-[#42526E]">
@@ -122,25 +121,15 @@ $services = ahvazsite_get_services();
 			</p>
 
 			<form data-inquiry-form class="mt-6 space-y-4" novalidate>
+				<input type="hidden" name="service" value="" />
+				<input type="hidden" name="brief" value="" />
 				<div>
 					<label for="modal-name" class="mb-1.5 block text-[12px] font-medium text-[#071933]">نام و نام خانوادگی *</label>
-					<input id="modal-name" name="name" type="text" required placeholder="مثلاً: علی رضایی" class="min-h-[44px] w-full rounded-xl border border-[#071933]/10 bg-[#F7FAFF] px-4 text-[14px] text-[#071933] focus:border-[#0071E3] focus:bg-white focus:outline-none" />
+					<input id="modal-name" name="name" type="text" required class="min-h-[44px] w-full rounded-xl border border-[#071933]/10 bg-[#F7FAFF] px-4 text-[14px] text-[#071933] focus:border-[#0071E3] focus:bg-white focus:outline-none" />
 				</div>
 				<div>
-					<label for="modal-contact" class="mb-1.5 block text-[12px] font-medium text-[#071933]">شماره تماس یا ایمیل *</label>
+					<label for="modal-contact" class="mb-1.5 block text-[12px] font-medium text-[#071933]">شماره تماس *</label>
 					<input id="modal-contact" name="contact" type="text" dir="ltr" required placeholder="09161234567" class="min-h-[44px] w-full rounded-xl border border-[#071933]/10 bg-[#F7FAFF] px-4 text-right text-[14px] text-[#071933] focus:border-[#0071E3] focus:bg-white focus:outline-none" />
-				</div>
-				<div>
-					<label for="modal-service" class="mb-1.5 block text-[12px] font-medium text-[#071933]">حوزه پروژه</label>
-					<select id="modal-service" name="service" class="min-h-[44px] w-full rounded-xl border border-[#071933]/10 bg-[#F7FAFF] px-4 py-2 text-[14px] leading-normal text-[#071933] focus:border-[#0071E3] focus:bg-white focus:outline-none">
-						<?php foreach ( $services as $svc ) : ?>
-							<option value="<?php echo esc_attr( $svc['shortTitle'] ); ?>"><?php echo esc_html( $svc['shortTitle'] ); ?></option>
-						<?php endforeach; ?>
-					</select>
-				</div>
-				<div>
-					<label for="modal-brief" class="mb-1.5 block text-[12px] font-medium text-[#071933]">توضیح کوتاه پروژه *</label>
-					<textarea id="modal-brief" name="brief" rows="3" required placeholder="طراحی سایت، فروشگاه اینترنتی، اپلیکیشن یا سئو..." class="w-full rounded-xl border border-[#071933]/10 bg-[#F7FAFF] p-4 text-[14px] text-[#071933] focus:border-[#0071E3] focus:bg-white focus:outline-none"></textarea>
 				</div>
 				<p data-form-error role="alert" class="hidden text-[13px] font-medium text-red-600"></p>
 				<button type="submit" class="min-h-[48px] w-full cursor-pointer rounded-full bg-[#0066CC] px-6 text-[14px] font-bold text-white transition-colors hover:bg-[#005BB5]">

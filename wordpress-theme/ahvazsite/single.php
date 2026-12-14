@@ -49,31 +49,35 @@ while ( have_posts() ) :
 				<span class="max-w-[130px] truncate font-bold text-[#0071E3] sm:max-w-none" aria-current="page"><?php echo esc_html( get_the_title() ); ?></span>
 			</nav>
 
-			<header class="mt-5 w-full">
-				<div class="flex flex-wrap items-center gap-2 text-[11px] sm:gap-2.5 sm:text-[12px]">
-					<?php if ( $primary_cat ) : ?>
-						<a href="<?php echo esc_url( get_category_link( $primary_cat->term_id ) ); ?>" class="rounded-full bg-[#0066CC] px-3 py-1 font-bold text-white sm:px-3.5">
-							<?php echo esc_html( $primary_cat->name ); ?>
-						</a>
-					<?php endif; ?>
-					<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>" class="tabular-persian rounded-full border border-[#071933]/10 bg-white/90 px-3 py-1 text-[#42526E] sm:px-3.5">
-						<?php echo esc_html( ahvazsite_jalali_date() ); ?>
-					</time>
-					<span class="tabular-persian rounded-full border border-[#071933]/10 bg-white/90 px-3 py-1 text-[#42526E] sm:px-3.5">
-						زمان مطالعه: <?php echo esc_html( (string) $read_mins ); ?> دقیقه
-					</span>
-				</div>
+			<div class="mt-5 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+				<header class="<?php echo has_post_thumbnail() ? 'lg:col-span-6' : 'lg:col-span-12'; ?>">
+					<div class="flex flex-wrap items-center gap-2 text-[11px] sm:gap-2.5 sm:text-[12px]">
+						<?php if ( $primary_cat ) : ?>
+							<a href="<?php echo esc_url( get_category_link( $primary_cat->term_id ) ); ?>" class="rounded-full bg-[#0066CC] px-3 py-1 font-bold text-white sm:px-3.5">
+								<?php echo esc_html( $primary_cat->name ); ?>
+							</a>
+						<?php endif; ?>
+						<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>" class="tabular-persian rounded-full border border-[#071933]/10 bg-white/90 px-3 py-1 text-[#42526E] sm:px-3.5">
+							<?php echo esc_html( ahvazsite_jalali_date() ); ?>
+						</time>
+						<span class="tabular-persian rounded-full border border-[#071933]/10 bg-white/90 px-3 py-1 text-[#42526E] sm:px-3.5">
+							زمان مطالعه: <?php echo esc_html( (string) $read_mins ); ?> دقیقه
+						</span>
+					</div>
 
-				<h1 class="mt-4 w-full text-[21px] font-bold leading-[1.7] tracking-tight text-[#071933] sm:text-[28px] sm:leading-[1.55] lg:text-[34px]">
-					<?php the_title(); ?>
-				</h1>
-			</header>
+					<h1 class="mt-4 w-full text-[18px] font-bold leading-[1.7] tracking-tight text-[#071933] sm:text-[22px] sm:leading-[1.55] lg:text-[28px]">
+						<?php the_title(); ?>
+					</h1>
+				</header>
 
-			<?php if ( has_post_thumbnail() ) : ?>
-				<div class="mt-7 overflow-hidden rounded-[22px] border border-[#071933]/10 bg-[#F4F8FF] shadow-[0_24px_65px_rgba(7,25,51,0.1)] sm:rounded-[28px]">
-					<?php the_post_thumbnail( 'large', array( 'class' => 'mx-auto block h-auto max-h-[520px] w-full object-contain', 'fetchpriority' => 'high', 'decoding' => 'sync' ) ); ?>
-				</div>
-			<?php endif; ?>
+				<?php if ( has_post_thumbnail() ) : ?>
+					<div class="lg:col-span-6">
+						<div class="overflow-hidden rounded-[22px] border border-[#071933]/10 bg-[#F4F8FF] shadow-[0_24px_65px_rgba(7,25,51,0.1)] sm:rounded-[28px]">
+							<?php the_post_thumbnail( 'large', array( 'class' => 'block h-auto w-full object-cover', 'fetchpriority' => 'high', 'decoding' => 'sync' ) ); ?>
+						</div>
+					</div>
+				<?php endif; ?>
+			</div>
 		</div>
 	</section>
 
@@ -146,7 +150,7 @@ while ( have_posts() ) :
 						</div>
 
 						<div class="rounded-[24px] border border-[#071933]/[0.07] bg-white/95 p-6 shadow-[0_14px_38px_rgba(7,25,51,0.05)]">
-							<div class="text-[14px] font-bold text-[#071933]">ارتباط مستقیم با استودیو</div>
+							<div class="text-[14px] font-bold text-[#071933]">ارتباط مستقیم با اهواز سایت</div>
 							<a href="<?php echo esc_attr( $contact['phoneHref'] ); ?>" dir="ltr" class="mt-3 block text-right text-[20px] font-bold text-[#0066CC] hover:underline">
 								<?php echo esc_html( $contact['phoneDisplay'] ); ?>
 							</a>
