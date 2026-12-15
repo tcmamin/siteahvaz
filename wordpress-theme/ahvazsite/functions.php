@@ -579,6 +579,59 @@ function ahvazsite_posts_url() {
 }
 
 /**
+ * Send Melipayamak pattern SMS notification to configured admin mobiles.
+ */
+function ahvazsite_notify_admins_sms( $name, $contact, $source_label ) {
+	$opts       = ahvazsite_get_options();
+	$enabled    = ! empty( $opts['smsEnabled'] ) && '1' === (string) $opts['smsEnabled'];
+	$username   = trim( (string) ( $opts['smsUsername'] ?? '' ) );
+	$password   = trim( (string) ( $opts['smsPassword'] ?? '' ) );
+	$pattern_id = absint( $opts['smsPatternId'] ?? 0 );
+	$mobiles    = trim( (string) ( $opts['smsAdminMobiles'] ?? '' ) );
+
+	if ( ! $enabled || '' === $username || '' === $password || ! $pattern_id || '' === $mobiles ) {
+		return;
+	}
+
+	$clean_arg = static function ( $val ) {
+		return str_replace( array( ';', "\r", "\n" ), array( '،', ' ', ' ' ), trim( (string) $val ) );
+	};
+
+	$text_payload = implode(
+		';',
+		array(
+			$clean_arg( $name ?: 'کاربر' ),
+			$clean_arg( $contact ?: '—' ),
+			$clean_arg( $source_label ?: 'سایت' ),
+		)
+	);
+
+	$recipients = preg_split( '/[\s,،]+/u', $mobiles, -1, PREG_SPLIT_NO_EMPTY );
+	foreach ( $recipients as $to ) {
+		$to = preg_replace( '/[^0-9+]/', '', (string) $to );
+		if ( strlen( $to ) < 10 ) {
+			continue;
+		}
+		wp_remote_post(
+			'https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber',
+			array(
+				'timeout' => 6,
+				'headers' => array( 'Content-Type' => 'application/json; charset=utf-8' ),
+				'body'    => wp_json_encode(
+					array(
+						'username' => $username,
+						'password' => $password,
+						'text'     => $text_payload,
+						'to'       => $to,
+						'bodyId'   => $pattern_id,
+					)
+				),
+			)
+		);
+	}
+}
+
+/**
  * Handle consultation inquiry submissions via WordPress AJAX.
  */
 function ahvazsite_handle_inquiry() {
@@ -605,6 +658,10 @@ function ahvazsite_handle_inquiry() {
 		update_post_meta( $lead_id, '_lead_contact', $contact );
 		update_post_meta( $lead_id, '_lead_service', $service );
 		update_post_meta( $lead_id, '_lead_status', 'new' );
+	}
+
+	if ( function_exists( 'ahvazsite_notify_admins_sms' ) ) {
+		ahvazsite_notify_admins_sms( $name, $contact, $page_title ?: ( $service ?: 'سایت' ) );
 	}
 
 	if ( function_exists( 'mail' ) ) {

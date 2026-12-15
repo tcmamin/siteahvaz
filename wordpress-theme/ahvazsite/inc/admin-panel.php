@@ -113,6 +113,11 @@ function ahvazsite_save_settings_handler() {
 		'seoBoxHeadingTag' => in_array( ( $raw['seoBoxHeadingTag'] ?? 'h2' ), array( 'h1', 'h2', 'h3', 'h4' ), true ) ? $raw['seoBoxHeadingTag'] : 'h2',
 		'seoBoxTitle'      => sanitize_text_field( $raw['seoBoxTitle'] ?? '' ),
 		'seoBoxContent'    => wp_kses_post( $raw['seoBoxContent'] ?? '' ),
+		'smsEnabled'       => ! empty( $raw['smsEnabled'] ) ? '1' : '0',
+		'smsUsername'      => sanitize_text_field( $raw['smsUsername'] ?? '' ),
+		'smsPassword'      => sanitize_text_field( $raw['smsPassword'] ?? '' ),
+		'smsPatternId'     => sanitize_text_field( $raw['smsPatternId'] ?? '' ),
+		'smsAdminMobiles'  => sanitize_textarea_field( $raw['smsAdminMobiles'] ?? '' ),
 	);
 
 	if ( isset( $raw['services'] ) && is_array( $raw['services'] ) ) {
@@ -223,6 +228,7 @@ function ahvazsite_render_settings_page() {
 			<button type="button" class="ahv-tab-btn" data-ahv-tab="faqs">سوالات متداول</button>
 			<button type="button" class="ahv-tab-btn" data-ahv-tab="seobox">متن سئو صفحه اصلی</button>
 			<button type="button" class="ahv-tab-btn" data-ahv-tab="media">تصاویر استودیو</button>
+			<button type="button" class="ahv-tab-btn" data-ahv-tab="sms">پیامک ملی‌پیامک</button>
 		</div>
 
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -401,6 +407,44 @@ function ahvazsite_render_settings_page() {
 							<input type="text" dir="ltr" id="ahv-img-detail" name="ahvazsite[aboutImageDetail]" value="<?php echo esc_attr( $imgs['detail'] ); ?>" />
 							<button type="button" class="ahv-btn-light ahv-media-pick" data-target="#ahv-img-detail" style="margin-top:8px;">انتخاب از رسانه وردپرس</button>
 						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="ahv-panel" data-ahv-panel="sms">
+				<div class="ahv-card">
+					<h2>تنظیمات اطلاع‌رسانی پیامکی مدیران (ملی‌پیامک - پترن خدماتی)</h2>
+					<div style="margin-bottom:16px;">
+						<label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
+							<input type="checkbox" name="ahvazsite[smsEnabled]" value="1" <?php checked( ( $opts['smsEnabled'] ?? '0' ), '1' ); ?> />
+							<span>ارسال پیامک خودکار به مدیران هنگام ثبت هر فرم (تماس با ما، صفحه اصلی، لندینگ‌ها و پاپ‌آپ)</span>
+						</label>
+					</div>
+					<div class="ahv-grid">
+						<div class="ahv-field">
+							<label>نام کاربری ملی‌پیامک</label>
+							<input type="text" dir="ltr" name="ahvazsite[smsUsername]" value="<?php echo esc_attr( $opts['smsUsername'] ?? '' ); ?>" />
+						</div>
+						<div class="ahv-field">
+							<label>رمز عبور / API Key ملی‌پیامک</label>
+							<input type="password" dir="ltr" name="ahvazsite[smsPassword]" value="<?php echo esc_attr( $opts['smsPassword'] ?? '' ); ?>" autocomplete="new-password" />
+						</div>
+						<div class="ahv-field">
+							<label>کد پترن (BodyId) تاییدشده در ملی‌پیامک</label>
+							<input type="text" dir="ltr" name="ahvazsite[smsPatternId]" value="<?php echo esc_attr( $opts['smsPatternId'] ?? '' ); ?>" placeholder="مثلاً: 123456" />
+						</div>
+						<div class="ahv-field">
+							<label>شماره موبایل مدیران (با کاما یا خط جدید جدا کنید)</label>
+							<textarea rows="3" dir="ltr" name="ahvazsite[smsAdminMobiles]" placeholder="09161234567&#10;09121234567"><?php echo esc_textarea( $opts['smsAdminMobiles'] ?? '' ); ?></textarea>
+						</div>
+					</div>
+					<div style="margin-top:16px;background:#F4F8FF;border:1px solid rgba(0,113,227,0.2);border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.9;color:#071933;">
+						<strong style="display:block;margin-bottom:6px;color:#0071E3;">متن پیشنهادی برای ثبت پترن در پنل ملی‌پیامک:</strong>
+						<pre style="margin:0;background:#fff;border:1px solid rgba(7,25,51,0.1);border-radius:8px;padding:10px 12px;font-family:inherit;white-space:pre-wrap;">درخواست مشاوره جدید در اهواز سایت ثبت شد:
+نام: {0}
+تماس: {1}
+صفحه: {2}</pre>
+						<div style="margin-top:6px;font-size:12px;color:#42526E;">متغیرها به ترتیب: <code>{0}</code> نام کاربر، <code>{1}</code> شماره تماس، <code>{2}</code> عنوان صفحه مبدا.</div>
 					</div>
 				</div>
 			</div>

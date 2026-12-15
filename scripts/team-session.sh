@@ -195,7 +195,7 @@ def invoke_theme_deploy():
         print(f"  -> {remote_rel}")
         res = subprocess.run(
             [
-                "curl", "--ssl-reqd", "--ftp-pasv", "-k", "--ftp-create-dirs",
+                "curl", "--ssl-reqd", "--tlsv1.2", "--tls-max", "1.2", "--ftp-pasv", "-k", "--ftp-create-dirs",
                 "--silent", "--show-error", "--fail",
                 "--user", f"{ftp_user}:{ftp_pass}",
                 "-T", norm, url,
