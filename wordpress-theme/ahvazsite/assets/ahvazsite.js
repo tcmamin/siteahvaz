@@ -896,14 +896,22 @@
       var contact = (form.querySelector('[name="contact"]')?.value || '').trim();
       var service = (form.querySelector('[name="service"]')?.value || '').trim();
       var brief = (form.querySelector('[name="brief"]')?.value || '').trim();
+      var pageUrl = (form.querySelector('[name="page_url"]')?.value || window.location.href || '').trim();
+      var pageTitle = (form.querySelector('[name="page_title"]')?.value || document.title || '').trim();
+      var hasBriefInput = !!form.querySelector('textarea[name="brief"], input[type="text"][name="brief"]');
       var errEl = form.querySelector('[data-form-error]');
 
-      if (name.length < 2 || contact.length < 5 || brief.length < 5) {
+      if (name.length < 2 || contact.length < 5 || (hasBriefInput && brief.length < 5)) {
         if (errEl) {
-          errEl.textContent = 'لطفاً نام، شماره تماس/ایمیل و توضیح کوتاه پروژه را وارد کنید.';
+          errEl.textContent = hasBriefInput
+            ? 'لطفاً نام، شماره تماس/ایمیل و توضیح کوتاه پروژه را وارد کنید.'
+            : 'لطفاً نام و شماره تماس معتبر وارد کنید.';
           errEl.classList.remove('hidden');
         }
         return;
+      }
+      if (!brief) {
+        brief = pageTitle ? ('درخواست مشاوره از صفحه: ' + pageTitle) : 'درخواست مشاوره سریع';
       }
       if (errEl) errEl.classList.add('hidden');
 
@@ -917,7 +925,9 @@
           name: name,
           contact: contact,
           service: service,
-          brief: brief
+          brief: brief,
+          page_url: pageUrl,
+          page_title: pageTitle
         });
         fetch(window.AHVAZSITE_WP.ajaxUrl, {
           method: 'POST',

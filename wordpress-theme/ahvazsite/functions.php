@@ -602,7 +602,6 @@ function ahvazsite_notify_admins_sms( $name, $contact, $source_label ) {
 		array(
 			$clean_arg( $name ?: 'کاربر' ),
 			$clean_arg( $contact ?: '—' ),
-			$clean_arg( $source_label ?: 'سایت' ),
 		)
 	);
 

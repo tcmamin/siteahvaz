@@ -442,9 +442,8 @@ function ahvazsite_render_settings_page() {
 						<strong style="display:block;margin-bottom:6px;color:#0071E3;">متن پیشنهادی برای ثبت پترن در پنل ملی‌پیامک:</strong>
 						<pre style="margin:0;background:#fff;border:1px solid rgba(7,25,51,0.1);border-radius:8px;padding:10px 12px;font-family:inherit;white-space:pre-wrap;">درخواست مشاوره جدید در اهواز سایت ثبت شد:
 نام: {0}
-تماس: {1}
-صفحه: {2}</pre>
-						<div style="margin-top:6px;font-size:12px;color:#42526E;">متغیرها به ترتیب: <code>{0}</code> نام کاربر، <code>{1}</code> شماره تماس، <code>{2}</code> عنوان صفحه مبدا.</div>
+شماره تماس: {1}</pre>
+						<div style="margin-top:6px;font-size:12px;color:#42526E;">متغیرها به ترتیب: <code>{0}</code> نام کاربر، <code>{1}</code> شماره تماس.</div>
 					</div>
 				</div>
 			</div>
