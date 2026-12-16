@@ -1340,8 +1340,8 @@ h1, h2, h3, h4 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
@@ -1354,8 +1354,8 @@ h1, h2, h3, h4 {
   }
 }
 .ahv-cta-arrow-svg {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (min-width: 640px) {

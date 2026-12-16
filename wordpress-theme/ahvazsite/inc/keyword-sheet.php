@@ -567,6 +567,152 @@ function ahvazsite_register_keyword_sheet_routes() {
 						);
 					}
 
+					if ( 'publish_article' === $action ) {
+						$slug        = sanitize_title( (string) ( $params['slug'] ?? '' ) );
+						$title       = sanitize_text_field( trim( (string) ( $params['title'] ?? '' ) ) );
+						$raw_content = $params['content'] ?? '';
+						if ( is_array( $raw_content ) && isset( $raw_content['value'] ) ) {
+							$raw_content = $raw_content['value'];
+						}
+						$content = is_string( $raw_content ) ? $raw_content : '';
+						if ( '' === $slug || '' === $title || '' === trim( $content ) ) {
+							return new WP_REST_Response( array( 'error' => 'MISSING_REQUIRED_FIELDS' ), 400 );
+						}
+
+						$excerpt  = sanitize_textarea_field( (string) ( $params['excerpt'] ?? '' ) );
+						$cat_ids  = isset( $params['categories'] ) && is_array( $params['categories'] )
+							? array_values( array_filter( array_map( 'absint', $params['categories'] ) ) )
+							: array( 14 );
+						$existing = get_page_by_path( $slug, OBJECT, 'post' );
+
+						$post_arr = array(
+							'post_title'    => $title,
+							'post_name'     => $slug,
+							'post_content'  => wp_kses_post( $content ),
+							'post_excerpt'  => $excerpt,
+							'post_status'   => 'publish',
+							'post_type'     => 'post',
+							'post_category' => $cat_ids,
+						);
+
+						if ( $existing && ! empty( $existing->ID ) ) {
+							$post_arr['ID'] = absint( $existing->ID );
+							$post_id        = wp_update_post( $post_arr, true );
+						} else {
+							$post_id = wp_insert_post( $post_arr, true );
+						}
+
+						if ( is_wp_error( $post_id ) || ! $post_id ) {
+							return new WP_REST_Response( array( 'error' => 'POST_SAVE_FAILED' ), 500 );
+						}
+
+						if ( ! empty( $params['rank_math_title'] ) ) {
+							update_post_meta( $post_id, 'rank_math_title', sanitize_text_field( (string) $params['rank_math_title'] ) );
+						}
+						if ( ! empty( $params['rank_math_description'] ) ) {
+							update_post_meta( $post_id, 'rank_math_description', sanitize_textarea_field( (string) $params['rank_math_description'] ) );
+						}
+						if ( ! empty( $params['rank_math_focus_keyword'] ) ) {
+							update_post_meta( $post_id, 'rank_math_focus_keyword', sanitize_text_field( (string) $params['rank_math_focus_keyword'] ) );
+						}
+
+						// Optional FAQPage schema array: [{ q, a }, ...].
+						if ( isset( $params['faq_items'] ) && is_array( $params['faq_items'] ) ) {
+							$clean_faq = array();
+							foreach ( $params['faq_items'] as $fi ) {
+								if ( ! is_array( $fi ) ) {
+									continue;
+								}
+								$q = sanitize_text_field( trim( (string) ( $fi['q'] ?? '' ) ) );
+								$a = sanitize_textarea_field( trim( (string) ( $fi['a'] ?? '' ) ) );
+								if ( '' !== $q && '' !== $a ) {
+									$clean_faq[] = array( 'q' => $q, 'a' => $a );
+								}
+							}
+							if ( ! empty( $clean_faq ) ) {
+								update_post_meta( $post_id, '_ahv_post_faq_schema', $clean_faq );
+							}
+						}
+
+						// Optional featured cover image upload into Media Library.
+						$thumb_id = 0;
+						if ( ! empty( $params['cover_base64'] ) ) {
+							$raw_b64 = trim( (string) $params['cover_base64'] );
+							if ( preg_match( '/^data:image\/[a-z0-9.+-]+;base64,/i', $raw_b64 ) ) {
+								$raw_b64 = preg_replace( '/^data:image\/[a-z0-9.+-]+;base64,/i', '', $raw_b64 );
+							}
+							$binary = base64_decode( $raw_b64, true );
+							if ( false !== $binary && strlen( $binary ) > 0 && strlen( $binary ) <= 5 * 1024 * 1024 ) {
+								$ext  = '';
+								$mime = '';
+								if ( 0 === strncmp( $binary, "\xFF\xD8\xFF", 3 ) ) {
+									$ext  = 'jpg';
+									$mime = 'image/jpeg';
+								} elseif ( 0 === strncmp( $binary, "\x89PNG\r\n\x1a\n", 8 ) ) {
+									$ext  = 'png';
+									$mime = 'image/png';
+								} elseif ( strlen( $binary ) >= 12 && 'RIFF' === substr( $binary, 0, 4 ) && 'WEBP' === substr( $binary, 8, 4 ) ) {
+									$ext  = 'webp';
+									$mime = 'image/webp';
+								}
+								if ( '' !== $ext ) {
+									$fname  = sanitize_file_name( pathinfo( (string) ( $params['cover_filename'] ?? $slug ), PATHINFO_FILENAME ) ) . '.' . $ext;
+									$upload = wp_upload_bits( $fname, null, $binary );
+									if ( empty( $upload['error'] ) && ! empty( $upload['file'] ) ) {
+										$attach_id = wp_insert_attachment(
+											array(
+												'post_mime_type' => $mime,
+												'post_title'     => sanitize_text_field( (string) ( $params['cover_alt'] ?? $title ) ),
+												'post_content'   => '',
+												'post_status'    => 'inherit',
+											),
+											$upload['file'],
+											$post_id
+										);
+										if ( ! is_wp_error( $attach_id ) && $attach_id ) {
+											require_once ABSPATH . 'wp-admin/includes/image.php';
+											$meta = wp_generate_attachment_metadata( $attach_id, $upload['file'] );
+											if ( ! is_wp_error( $meta ) && is_array( $meta ) ) {
+												wp_update_attachment_metadata( $attach_id, $meta );
+											}
+											update_post_meta( $attach_id, '_wp_attachment_image_alt', sanitize_text_field( (string) ( $params['cover_alt'] ?? $title ) ) );
+											set_post_thumbnail( $post_id, $attach_id );
+											$thumb_id = $attach_id;
+										}
+									}
+								}
+							}
+						}
+
+						// Optional auto-update of Keyword Sheet row status -> published.
+						$kw_row_id = absint( $params['keyword_row_id'] ?? 0 );
+						if ( $kw_row_id > 0 ) {
+							$rows = ahvazsite_get_keyword_sheet();
+							foreach ( $rows as $i => $r ) {
+								if ( absint( $r['id'] ?? 0 ) === $kw_row_id ) {
+									$rows[ $i ]['status'] = 'published';
+									$rows[ $i ]['url']    = '/' . $slug . '/';
+									break;
+								}
+							}
+							update_option( AHV_KEYWORD_SHEET_OPTION, array_values( $rows ), false );
+						}
+
+						if ( class_exists( '\RankMath\Sitemap\Cache' ) && method_exists( '\RankMath\Sitemap\Cache', 'invalidate_storage' ) ) {
+							\RankMath\Sitemap\Cache::invalidate_storage();
+						}
+
+						return new WP_REST_Response(
+							array(
+								'ok'        => true,
+								'post_id'   => $post_id,
+								'permalink' => get_permalink( $post_id ),
+								'thumb_id'  => $thumb_id,
+							),
+							200
+						);
+					}
+
 					return new WP_REST_Response( array( 'error' => 'INVALID_ACTION' ), 400 );
 				},
 				'permission_callback' => '__return_true',
@@ -575,6 +721,43 @@ function ahvazsite_register_keyword_sheet_routes() {
 	);
 }
 add_action( 'rest_api_init', 'ahvazsite_register_keyword_sheet_routes' );
+
+/**
+ * Output clean FAQPage JSON-LD schema for articles that store `_ahv_post_faq_schema`.
+ */
+function ahvazsite_output_post_faq_schema() {
+	if ( ! is_singular( 'post' ) ) {
+		return;
+	}
+	$items = get_post_meta( get_the_ID(), '_ahv_post_faq_schema', true );
+	if ( ! is_array( $items ) || empty( $items ) ) {
+		return;
+	}
+	$entities = array();
+	foreach ( $items as $it ) {
+		if ( empty( $it['q'] ) || empty( $it['a'] ) ) {
+			continue;
+		}
+		$entities[] = array(
+			'@type'          => 'Question',
+			'name'           => $it['q'],
+			'acceptedAnswer' => array(
+				'@type' => 'Answer',
+				'text'  => $it['a'],
+			),
+		);
+	}
+	if ( empty( $entities ) ) {
+		return;
+	}
+	$schema = array(
+		'@context'   => 'https://schema.org',
+		'@type'      => 'FAQPage',
+		'mainEntity' => $entities,
+	);
+	echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . "</script>\n";
+}
+add_action( 'wp_head', 'ahvazsite_output_post_faq_schema', 31 );
 
 /**
  * Render the interactive Keyword & Anti-Cannibalization Sheet tab inside "رودمپ اهواز سایت".

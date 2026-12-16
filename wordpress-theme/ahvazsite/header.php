@@ -107,8 +107,8 @@ if ( empty( $nav_items ) ) {
 <?php wp_body_open(); ?>
 <div data-scroll-progress class="ahv-scroll-progress" aria-hidden="true"></div>
 
-<header class="fixed inset-x-0 top-3 z-50 mx-auto max-w-[1240px] px-4 sm:top-4 sm:px-6">
-	<div class="relative flex h-14 w-full items-center justify-between gap-2 rounded-full border border-black/[0.06] bg-white/75 px-2.5 shadow-[0_10px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:h-[62px] sm:gap-6 sm:px-6 md:gap-8">
+<header class="fixed inset-x-0 top-3 z-50 mx-auto max-w-[1240px] px-3 sm:top-4 sm:px-6">
+	<div class="relative flex h-14 w-full items-center justify-between gap-2 rounded-full border border-black/[0.06] bg-white/75 px-2 shadow-[0_10px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:h-[62px] sm:gap-6 sm:px-6 md:gap-8">
 		<a
 			href="<?php echo esc_url( home_url( '/' ) ); ?>"
 			class="absolute left-1/2 -translate-x-1/2 inline-flex shrink-0 items-center transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0071E3] md:static md:order-1 md:translate-x-0 md:border-l md:border-black/[0.08] md:pl-7"
@@ -119,7 +119,7 @@ if ( empty( $nav_items ) ) {
 				width="146"
 				height="36"
 				decoding="async"
-				class="h-6 w-auto object-contain sm:h-9"
+				class="h-[22px] w-auto object-contain sm:h-9"
 			/>
 		</a>
 
@@ -136,12 +136,12 @@ if ( empty( $nav_items ) ) {
 		</nav>
 
 		<div class="order-3 flex shrink-0 items-center">
-			<div class="flex w-[102px] shrink-0 items-center justify-end sm:w-[152px]">
+			<div class="flex w-[94px] shrink-0 items-center justify-end sm:w-[152px]">
 				<a
 					href="<?php echo esc_attr( $contact['phoneHref'] ); ?>"
 					data-morph-cta
 					aria-label="شروع همکاری و تماس با اهواز سایت"
-					class="ahv-morph-btn inline-flex h-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap rounded-full bg-[#0066CC] px-2 pl-1 text-[10.5px] font-bold text-white shadow-[0_8px_22px_rgba(0,102,204,0.28)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066CC] sm:h-10 sm:px-3.5 sm:pl-1.5 sm:text-[13px]"
+					class="ahv-morph-btn inline-flex h-[34px] shrink-0 cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap rounded-full bg-[#0066CC] px-2 pl-1 text-[10px] font-bold text-white shadow-[0_8px_22px_rgba(0,102,204,0.28)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066CC] sm:h-10 sm:px-3.5 sm:pl-1.5 sm:text-[13px]"
 				>
 					<span class="ahv-morph-track" data-morph-track>
 						<span class="ahv-morph-slide is-active" data-morph-slide="cta">
