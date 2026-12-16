@@ -333,3 +333,77 @@ function ahvazsite_handle_duplicate_portfolio() {
 	exit;
 }
 add_action( 'admin_action_ahv_duplicate_portfolio', 'ahvazsite_handle_duplicate_portfolio' );
+
+/**
+ * Enable Rank Math XML Sitemap for Portfolio CPT (/portfolio-sitemap.xml) automatically.
+ */
+function ahvazsite_enable_portfolio_rankmath_sitemap() {
+	if ( 'yes' === get_option( 'ahvazsite_portfolio_sitemap_v1' ) ) {
+		return;
+	}
+	$rm_opts = get_option( 'rank-math-options-sitemap', array() );
+	if ( is_array( $rm_opts ) ) {
+		$rm_opts['pt_portfolio_sitemap'] = 'on';
+		update_option( 'rank-math-options-sitemap', $rm_opts );
+	}
+	if ( class_exists( '\RankMath\Sitemap\Cache' ) && method_exists( '\RankMath\Sitemap\Cache', 'invalidate_storage' ) ) {
+		\RankMath\Sitemap\Cache::invalidate_storage();
+	}
+	flush_rewrite_rules( false );
+	update_option( 'ahvazsite_portfolio_sitemap_v1', 'yes' );
+}
+add_action( 'init', 'ahvazsite_enable_portfolio_rankmath_sitemap', 25 );
+
+add_filter(
+	'rank_math/sitemap/exclude_post_type',
+	function ( $exclude, $type ) {
+		if ( 'portfolio' === $type ) {
+			return false;
+		}
+		return $exclude;
+	},
+	20,
+	2
+);
+
+/**
+ * Output structured CreativeWork JSON-LD schema on single portfolio items.
+ */
+function ahvazsite_portfolio_creativework_schema() {
+	if ( ! is_singular( 'portfolio' ) ) {
+		return;
+	}
+	$post_id = get_the_ID();
+	if ( ! $post_id ) {
+		return;
+	}
+	$thumb_url = get_the_post_thumbnail_url( $post_id, 'large' );
+	$cats      = get_the_terms( $post_id, 'portfolio_cat' );
+	$genre     = ( ! empty( $cats ) && ! is_wp_error( $cats ) ) ? $cats[0]->name : 'طراحی سایت و نرم‌افزار';
+	$excerpt   = get_the_excerpt( $post_id );
+	if ( '' === trim( (string) $excerpt ) ) {
+		$excerpt = wp_trim_words( wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ), 30, '...' );
+	}
+
+	$schema = array(
+		'@context'      => 'https://schema.org',
+		'@type'         => 'CreativeWork',
+		'name'          => get_the_title( $post_id ),
+		'url'           => get_permalink( $post_id ),
+		'description'   => $excerpt,
+		'genre'         => $genre,
+		'inLanguage'    => 'fa-IR',
+		'datePublished' => get_the_date( 'c', $post_id ),
+		'dateModified'  => get_the_modified_date( 'c', $post_id ),
+		'creator'       => array(
+			'@type' => 'Organization',
+			'name'  => 'اهواز سایت',
+			'url'   => home_url( '/' ),
+		),
+	);
+	if ( $thumb_url ) {
+		$schema['image'] = $thumb_url;
+	}
+	echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . "</script>\n";
+}
+add_action( 'wp_head', 'ahvazsite_portfolio_creativework_schema', 30 );

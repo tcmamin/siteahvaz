@@ -118,6 +118,36 @@ $active_cat = is_tax( 'portfolio_cat' ) ? get_queried_object() : null;
 				هنوز نمونه‌کاری در این بخش ثبت نشده است.
 			</div>
 		<?php endif; ?>
+
+		<div class="mt-12 rounded-[24px] border border-[#071933]/[0.08] bg-white/95 p-6 shadow-[0_14px_40px_rgba(7,25,51,0.04)] sm:p-8">
+			<div class="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+				<div class="max-w-2xl">
+					<p class="text-[12px] font-bold text-[#0071E3]">آماده شروع پروژه بعدی هستید؟</p>
+					<h2 class="mt-1.5 text-[19px] font-bold leading-[1.45] text-[#071933] sm:text-[23px]">
+						برآورد شفاف هزینه و زمان اجرا برای کسب‌وکار شما
+					</h2>
+					<p class="mt-2 text-[13.5px] leading-[1.8] text-[#42526E]">
+						با بیش از ۱۰ سال سابقه در اهواز، قرارداد مکتوب و پشتیبانی فنی واقعی، وب‌سایت یا فروشگاه آنلاین برندتان را با استاندارد سرعت و سئو پیاده‌سازی می‌کنیم.
+					</p>
+				</div>
+				<div class="flex w-full shrink-0 flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
+					<button
+						type="button"
+						data-open-consult
+						class="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0071E3] px-6 text-[13.5px] font-bold text-white transition-colors hover:bg-[#005BB5] sm:w-auto"
+					>
+						<span>درخواست مشاوره رایگان</span>
+						<span aria-hidden="true">←</span>
+					</button>
+					<a
+						href="<?php echo esc_url( home_url( '/website-design-pricing/' ) ); ?>"
+						class="inline-flex min-h-[46px] w-full items-center justify-center whitespace-nowrap rounded-full border border-[#071933]/15 bg-[#F7FAFF] px-5 text-[13px] font-bold text-[#071933] transition-colors hover:border-[#0071E3]/40 hover:text-[#0071E3] sm:w-auto"
+					>
+						مشاهده تعرفه‌ها
+					</a>
+				</div>
+			</div>
+		</div>
 	</div>
 </section>
 

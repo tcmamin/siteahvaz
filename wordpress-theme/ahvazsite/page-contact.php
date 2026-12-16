@@ -110,6 +110,37 @@ $services = ahvazsite_get_services();
 					)
 				);
 				?>
+
+				<div aria-label="تعهدات مشاوره و اجرای اهواز سایت" class="mt-5 grid grid-cols-1 gap-3 rounded-[22px] border border-[#071933]/[0.07] bg-white/90 p-5 shadow-xs sm:grid-cols-2 sm:gap-4 sm:p-6">
+					<div class="flex items-start gap-2.5">
+						<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[11px] font-bold text-[#0071E3]" aria-hidden="true">✓</span>
+						<div>
+							<div class="text-[13px] font-bold text-[#071933]">۱۰+ سال سابقه در اهواز</div>
+							<p class="mt-0.5 text-[12px] leading-[1.6] text-[#42526E]">تیم مستقر در کیانپارس با امکان جلسه حضوری</p>
+						</div>
+					</div>
+					<div class="flex items-start gap-2.5">
+						<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[11px] font-bold text-[#0071E3]" aria-hidden="true">✓</span>
+						<div>
+							<div class="text-[13px] font-bold text-[#071933]">قرارداد مکتوب و برآورد شفاف</div>
+							<p class="mt-0.5 text-[12px] leading-[1.6] text-[#42526E]">اعلام دقیق هزینه و زمان تحویل پیش از شروع</p>
+						</div>
+					</div>
+					<div class="flex items-start gap-2.5">
+						<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[11px] font-bold text-[#0071E3]" aria-hidden="true">✓</span>
+						<div>
+							<div class="text-[13px] font-bold text-[#071933]">پشتیبانی واقعی پس از تحویل</div>
+							<p class="mt-0.5 text-[12px] leading-[1.6] text-[#42526E]">آموزش کار با پنل و همراهی فنی مستمر</p>
+						</div>
+					</div>
+					<div class="flex items-start gap-2.5">
+						<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[11px] font-bold text-[#0071E3]" aria-hidden="true">✓</span>
+						<div>
+							<div class="text-[13px] font-bold text-[#071933]">مالکیت کامل دامنه و سایت</div>
+							<p class="mt-0.5 text-[12px] leading-[1.6] text-[#42526E]">تحویل دسترسی کامل هاست، دامنه و سورس پروژه</p>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
 

@@ -395,10 +395,143 @@ function ahvazsite_roadmap_enrich_days( $active_days ) {
 }
 
 /**
+ * Sanitize an array of roadmap screenshot entries ({ url, caption }).
+ */
+function ahvazsite_roadmap_sanitize_screenshots( $items ) {
+	if ( ! is_array( $items ) ) {
+		return array();
+	}
+	$clean = array();
+	$seen  = array();
+	foreach ( $items as $item ) {
+		if ( ! is_array( $item ) ) {
+			continue;
+		}
+		$url = isset( $item['url'] ) ? esc_url_raw( trim( (string) $item['url'] ) ) : '';
+		if ( '' === $url || isset( $seen[ $url ] ) ) {
+			continue;
+		}
+		$seen[ $url ] = true;
+		$caption      = isset( $item['caption'] ) ? sanitize_text_field( trim( (string) $item['caption'] ) ) : '';
+		$clean[]      = array(
+			'url'     => $url,
+			'caption' => $caption,
+		);
+		if ( count( $clean ) >= 8 ) {
+			break;
+		}
+	}
+	return $clean;
+}
+
+/**
+ * Save a base64-encoded screenshot cleanly into uploads/ahvazsite-roadmap/YYYY-MM/.
+ */
+function ahvazsite_roadmap_save_screenshot( $data_base64, $filename = '', $caption = '' ) {
+	$raw_b64 = trim( (string) $data_base64 );
+	if ( preg_match( '/^data:image\/[a-z0-9.+-]+;base64,/i', $raw_b64 ) ) {
+		$raw_b64 = preg_replace( '/^data:image\/[a-z0-9.+-]+;base64,/i', '', $raw_b64 );
+	}
+	$binary = base64_decode( $raw_b64, true );
+	if ( false === $binary || '' === $binary ) {
+		return array( 'ok' => false, 'error' => 'INVALID_BASE64' );
+	}
+	if ( strlen( $binary ) > 4 * 1024 * 1024 ) {
+		return array( 'ok' => false, 'error' => 'FILE_TOO_LARGE' );
+	}
+
+	$ext = '';
+	if ( 0 === strncmp( $binary, "\x89PNG\r\n\x1a\n", 8 ) ) {
+		$ext = 'png';
+	} elseif ( 0 === strncmp( $binary, "\xFF\xD8\xFF", 3 ) ) {
+		$ext = 'jpg';
+	} elseif ( strlen( $binary ) >= 12 && 'RIFF' === substr( $binary, 0, 4 ) && 'WEBP' === substr( $binary, 8, 4 ) ) {
+		$ext = 'webp';
+	}
+	if ( '' === $ext ) {
+		return array( 'ok' => false, 'error' => 'UNSUPPORTED_IMAGE_TYPE' );
+	}
+
+	$uploads = wp_upload_dir();
+	if ( ! empty( $uploads['error'] ) ) {
+		return array( 'ok' => false, 'error' => 'UPLOAD_DIR_ERROR' );
+	}
+
+	$ym      = wp_date( 'Y-m' );
+	$sub_rel = '/ahvazsite-roadmap/' . $ym;
+	$dir     = trailingslashit( $uploads['basedir'] ) . ltrim( $sub_rel, '/' );
+	if ( ! wp_mkdir_p( $dir ) ) {
+		return array( 'ok' => false, 'error' => 'MKDIR_FAILED' );
+	}
+
+	$base_slug = sanitize_file_name( pathinfo( (string) $filename, PATHINFO_FILENAME ) );
+	$base_slug = preg_replace( '/[^a-zA-Z0-9_-]+/', '-', $base_slug );
+	$base_slug = trim( (string) $base_slug, '-' );
+	if ( '' === $base_slug ) {
+		$base_slug = 'shot';
+	}
+	$final_name = substr( $base_slug, 0, 40 ) . '-' . wp_date( 'Ymd-His' ) . '-' . wp_generate_password( 4, false, false ) . '.' . $ext;
+	$full_path  = trailingslashit( $dir ) . $final_name;
+
+	if ( false === file_put_contents( $full_path, $binary ) ) {
+		return array( 'ok' => false, 'error' => 'WRITE_FAILED' );
+	}
+
+	$public_url = trailingslashit( $uploads['baseurl'] ) . ltrim( $sub_rel, '/' ) . '/' . $final_name;
+	return array(
+		'ok'      => true,
+		'url'     => esc_url_raw( $public_url ),
+		'caption' => sanitize_text_field( trim( (string) $caption ) ),
+	);
+}
+
+/**
+ * Attach or append screenshots to an already completed roadmap day.
+ */
+function ahvazsite_roadmap_attach_screenshots( $day_id, $screenshots ) {
+	$state = ahvazsite_get_roadmap_state();
+	$clean = ahvazsite_roadmap_sanitize_screenshots( $screenshots );
+	if ( empty( $clean ) ) {
+		return array( 'ok' => false, 'error' => 'NO_VALID_SCREENSHOTS' );
+	}
+
+	$found = -1;
+	if ( $day_id > 0 ) {
+		foreach ( $state['completed_days'] as $i => $d ) {
+			if ( absint( $d['id'] ?? 0 ) === absint( $day_id ) ) {
+				$found = $i;
+				break;
+			}
+		}
+	} elseif ( ! empty( $state['completed_days'] ) ) {
+		$found = 0;
+	}
+
+	if ( $found < 0 ) {
+		return array( 'ok' => false, 'error' => 'COMPLETED_DAY_NOT_FOUND' );
+	}
+
+	$existing = isset( $state['completed_days'][ $found ]['screenshots'] ) && is_array( $state['completed_days'][ $found ]['screenshots'] )
+		? $state['completed_days'][ $found ]['screenshots']
+		: array();
+	$merged   = ahvazsite_roadmap_sanitize_screenshots( array_merge( $existing, $clean ) );
+
+	$state['completed_days'][ $found ]['screenshots'] = $merged;
+	$state['updated_at']                              = wp_date( 'Y-m-d H:i:s' );
+	update_option( AHV_ROADMAP_OPTION, $state, false );
+
+	return array(
+		'ok'            => true,
+		'completed_day' => $state['completed_days'][ $found ],
+		'state'         => $state,
+	);
+}
+
+/**
  * Complete an active roadmap day, archive it, and automatically append a new day at the end
  * so the rolling 7-day window always stays full and continuously evolves.
  */
-function ahvazsite_roadmap_complete_day( $day_id = 0, $editor = '', $summary = '', $commit_url = '', $next_day_input = null ) {
+function ahvazsite_roadmap_complete_day( $day_id = 0, $editor = '', $summary = '', $commit_url = '', $next_day_input = null, $screenshots = array() ) {
 	$state  = ahvazsite_get_roadmap_state();
 	$active = $state['active_days'];
 
@@ -427,6 +560,7 @@ function ahvazsite_roadmap_complete_day( $day_id = 0, $editor = '', $summary = '
 	$completed_item['completed_by']   = sanitize_text_field( $editor ?: 'تیم اهواز سایت' );
 	$completed_item['result_summary'] = sanitize_textarea_field( $summary ?: 'تمامی تسک‌های این روز اجرا، بررسی و روی سایت منتشر شد.' );
 	$completed_item['commit_url']     = $commit_url ? esc_url_raw( $commit_url ) : '';
+	$completed_item['screenshots']    = ahvazsite_roadmap_sanitize_screenshots( $screenshots );
 
 	array_splice( $active, $found_index, 1 );
 	$state['active_days'] = array_values( $active );
@@ -601,18 +735,46 @@ function ahvazsite_register_roadmap_routes() {
 					$editor = sanitize_text_field( (string) ( $params['editor'] ?? '' ) );
 
 					if ( 'complete' === $action ) {
-						$day_id     = absint( $params['day_id'] ?? 0 );
-						$summary    = (string) ( $params['summary'] ?? '' );
-						$commit_url = (string) ( $params['commit_url'] ?? '' );
-						$next_day   = isset( $params['next_day'] ) && is_array( $params['next_day'] ) ? $params['next_day'] : null;
+						$day_id      = absint( $params['day_id'] ?? 0 );
+						$summary     = (string) ( $params['summary'] ?? '' );
+						$commit_url  = (string) ( $params['commit_url'] ?? '' );
+						$next_day    = isset( $params['next_day'] ) && is_array( $params['next_day'] ) ? $params['next_day'] : null;
+						$screenshots = isset( $params['screenshots'] ) && is_array( $params['screenshots'] ) ? $params['screenshots'] : array();
 
-						$result = ahvazsite_roadmap_complete_day( $day_id, $editor, $summary, $commit_url, $next_day );
+						$result = ahvazsite_roadmap_complete_day( $day_id, $editor, $summary, $commit_url, $next_day, $screenshots );
 						if ( empty( $result['ok'] ) ) {
 							return new WP_REST_Response( array( 'error' => $result['error'] ?? 'FAILED' ), 404 );
 						}
 						$payload                  = ahvazsite_roadmap_api_payload( $result['state'] );
 						$payload['completed_day'] = $result['completed_day'];
 						$payload['appended_day']  = $result['appended_day'];
+						$res                      = new WP_REST_Response( $payload, 200 );
+						$res->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
+						return $res;
+					}
+
+					if ( 'upload_screenshot' === $action ) {
+						$data_b64 = (string) ( $params['data_base64'] ?? '' );
+						$filename = (string) ( $params['filename'] ?? 'shot.png' );
+						$caption  = (string) ( $params['caption'] ?? '' );
+						$saved    = ahvazsite_roadmap_save_screenshot( $data_b64, $filename, $caption );
+						if ( empty( $saved['ok'] ) ) {
+							return new WP_REST_Response( array( 'error' => $saved['error'] ?? 'UPLOAD_FAILED' ), 400 );
+						}
+						$res = new WP_REST_Response( $saved, 200 );
+						$res->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
+						return $res;
+					}
+
+					if ( 'attach_screenshots' === $action ) {
+						$day_id      = absint( $params['day_id'] ?? 0 );
+						$screenshots = isset( $params['screenshots'] ) && is_array( $params['screenshots'] ) ? $params['screenshots'] : array();
+						$result      = ahvazsite_roadmap_attach_screenshots( $day_id, $screenshots );
+						if ( empty( $result['ok'] ) ) {
+							return new WP_REST_Response( array( 'error' => $result['error'] ?? 'ATTACH_FAILED' ), 400 );
+						}
+						$payload                  = ahvazsite_roadmap_api_payload( $result['state'] );
+						$payload['completed_day'] = $result['completed_day'];
 						$res                      = new WP_REST_Response( $payload, 200 );
 						$res->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
 						return $res;
@@ -736,6 +898,14 @@ function ahvazsite_render_roadmap_page() {
 	$today       = $active_days[0] ?? null;
 	$upcoming    = array_slice( $active_days, 1 );
 	$notice      = sanitize_key( $_GET['notice'] ?? '' );
+	$active_tab  = sanitize_key( $_GET['tab'] ?? 'roadmap' );
+	if ( ! in_array( $active_tab, array( 'roadmap', 'keywords' ), true ) ) {
+		$active_tab = 'roadmap';
+	}
+	$kw_rows      = function_exists( 'ahvazsite_get_keyword_sheet' ) ? ahvazsite_get_keyword_sheet() : array();
+	$kw_conflicts = ( ! empty( $kw_rows ) && function_exists( 'ahvazsite_keyword_sheet_detect_conflicts' ) )
+		? ahvazsite_keyword_sheet_detect_conflicts( $kw_rows )['conflicts']
+		: array();
 
 	if ( function_exists( 'ahvazsite_render_admin_styles' ) ) {
 		ahvazsite_render_admin_styles();
@@ -758,6 +928,20 @@ function ahvazsite_render_roadmap_page() {
 		.ahv-rm-tasks li { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; color: #1F2D42; line-height: 1.8; }
 		.ahv-rm-check { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; background: #EBF3FE; color: #0071E3; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; margin-top: 3px; }
 		.ahv-rm-prompt-box { margin-top: 16px; background: #071933; color: #E8F1FF; border-radius: 16px; padding: 16px 18px; position: relative; }
+		.ahv-rm-shots { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+		.ahv-rm-shot-card { border: 1px solid #DCE7F5; border-radius: 14px; background: #F8FBFF; overflow: hidden; cursor: pointer; padding: 0; text-align: right; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+		.ahv-rm-shot-card:hover { transform: translateY(-2px); border-color: #0071E3; box-shadow: 0 10px 24px rgba(0, 113, 227, 0.12); }
+		.ahv-rm-shot-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; display: block; background: #EEF4FD; }
+		.ahv-rm-shot-cap { padding: 8px 10px; font-size: 11.5px; font-weight: 700; color: #1E293B; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+		.ahv-rm-lightbox { position: fixed; inset: 0; z-index: 100000; background: rgba(7, 25, 51, 0.84); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 24px; }
+		.ahv-rm-lightbox.is-open { display: flex; }
+		.ahv-rm-lightbox-inner { position: relative; max-width: 1060px; max-height: 90vh; width: 100%; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 90px rgba(0,0,0,0.45); display: flex; flex-direction: column; }
+		.ahv-rm-lightbox-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #E2EAF6; background: #F8FBFF; }
+		.ahv-rm-lightbox-title { font-size: 13.5px; font-weight: 800; color: #071933; }
+		.ahv-rm-lightbox-close { border: 0; background: #E2EAF6; color: #071933; width: 32px; height: 32px; border-radius: 999px; cursor: pointer; font-size: 15px; font-weight: 800; }
+		.ahv-rm-lightbox-close:hover { background: #0071E3; color: #fff; }
+		.ahv-rm-lightbox-body { overflow: auto; padding: 14px; text-align: center; background: #0F172A; }
+		.ahv-rm-lightbox-body img { max-width: 100%; max-height: 75vh; height: auto; border-radius: 10px; display: inline-block; }
 		.ahv-rm-prompt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 		.ahv-rm-prompt-head span { font-size: 12px; font-weight: 700; color: #93C5FD; }
 		.ahv-rm-prompt-pre { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 12.8px; line-height: 1.9; color: #F1F6FF; }
@@ -775,19 +959,36 @@ function ahvazsite_render_roadmap_page() {
 		.ahv-rm-details[open] summary { margin-bottom: 10px; }
 		.ahv-rm-form-box { margin-top: 12px; background: #F8FAFC; border: 1px solid #E2EAF6; border-radius: 14px; padding: 14px; }
 		.ahv-rm-hist-item { border: 1px solid #E2EAF6; border-radius: 16px; padding: 15px 18px; background: #FAFBFD; margin-bottom: 10px; }
+		.ahv-rm-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+		.ahv-rm-tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 14px; border: 1px solid #DCE7F5; background: #fff; color: #334155; font-size: 13px; font-weight: 800; text-decoration: none; transition: all .15s; }
+		.ahv-rm-tab:hover { border-color: #0071E3; color: #0071E3; }
+		.ahv-rm-tab.is-active { background: #0071E3; border-color: #0071E3; color: #fff; box-shadow: 0 10px 24px rgba(0, 113, 227, 0.22); }
+		.ahv-rm-tab-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(7,25,51,0.08); }
+		.ahv-rm-tab.is-active .ahv-rm-tab-pill { background: rgba(255,255,255,0.22); color: #fff; }
 	</style>
 
 	<div class="ahv-admin-wrap">
 		<div class="ahv-header">
 			<div>
-				<h1>رودمپ ۷ روزه اهواز سایت (هوشمند و خودبه‌روزرسان)</h1>
-				<p>برنامه همیشه به‌روز ۷ روز آینده همراه با پرامپت آماده آنتی‌گرویتی — با تکمیل هر روز، خودکار یک روز جدید و پیشرفته‌تر به انتهای لیست اضافه می‌شود</p>
+				<h1>رودمپ ۷ روزه و نقشه سئوی اهواز سایت</h1>
+				<p>برنامه همیشه به‌روز ۷ روز آینده، گزارش تصویری روزهای تکمیل‌شده و شیت جامع کلمات کلیدی ضدکنیبالیزیشن</p>
 			</div>
 			<div style="display:flex;flex-wrap:wrap;gap:8px;">
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=ahvazsite-team-sync' ) ); ?>" class="ahv-btn-light" style="background:#fff;color:#071933;">لاگ تیم و گیت‌هاب</a>
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener" class="ahv-btn-light" style="background:rgba(255,255,255,0.16);color:#fff;">مشاهده سایت ↖</a>
 			</div>
 		</div>
+
+		<nav class="ahv-rm-tabs" aria-label="تب‌های رودمپ اهواز سایت">
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=ahvazsite-roadmap&tab=roadmap' ) ); ?>" class="ahv-rm-tab <?php echo 'roadmap' === $active_tab ? 'is-active' : ''; ?>">
+				<span>برنامه ۷ روزه و تاریخچه تصویری</span>
+				<span class="ahv-rm-tab-pill"><?php echo esc_html( ahvazsite_to_persian_digits( count( $active_days ) ) ); ?> روز</span>
+			</a>
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=ahvazsite-roadmap&tab=keywords' ) ); ?>" class="ahv-rm-tab <?php echo 'keywords' === $active_tab ? 'is-active' : ''; ?>">
+				<span>شیت کلمات کلیدی و ضدکنیبالیزیشن</span>
+				<span class="ahv-rm-tab-pill"><?php echo esc_html( ahvazsite_to_persian_digits( count( $kw_rows ) ) ); ?> کلمه · <?php echo empty( $kw_conflicts ) ? '۰ تداخل ✓' : ( ahvazsite_to_persian_digits( count( $kw_conflicts ) ) . ' هشدار' ); ?></span>
+			</a>
+		</nav>
 
 		<?php if ( 'completed' === $notice ) : ?>
 			<div class="ahv-toast">✓ روز انتخاب‌شده با موفقیت تکمیل و در تاریخچه ثبت شد و یک روز جدید به انتهای رودمپ ۷ روزه اضافه گردید.</div>
@@ -797,7 +998,17 @@ function ahvazsite_render_roadmap_page() {
 			<div class="ahv-toast">✓ روز جدید با موفقیت به رودمپ اضافه شد.</div>
 		<?php elseif ( 'promoted' === $notice ) : ?>
 			<div class="ahv-toast">✓ این روز به اولویت اول (امروز) منتقل شد.</div>
+		<?php elseif ( 'kw_added' === $notice ) : ?>
+			<div class="ahv-toast">✓ کلمه کلیدی جدید به شیت سئو اضافه شد و بررسی کنیبالیزیشن انجام گرفت.</div>
+		<?php elseif ( 'kw_updated' === $notice ) : ?>
+			<div class="ahv-toast">✓ وضعیت ردیف کلمه کلیدی به‌روزرسانی شد.</div>
+		<?php elseif ( 'kw_deleted' === $notice ) : ?>
+			<div class="ahv-toast">✓ ردیف انتخاب‌شده از شیت کلمات کلیدی حذف شد.</div>
 		<?php endif; ?>
+
+		<?php if ( 'keywords' === $active_tab && function_exists( 'ahvazsite_render_keyword_sheet_panel' ) ) : ?>
+			<?php ahvazsite_render_keyword_sheet_panel(); ?>
+		<?php else : ?>
 
 		<div class="ahv-rm-stats">
 			<div class="ahv-rm-stat">
@@ -1071,9 +1282,44 @@ function ahvazsite_render_roadmap_page() {
 						<?php if ( ! empty( $done['result_summary'] ) ) : ?>
 							<p style="margin:6px 0 0;font-size:12.8px;color:#334155;line-height:1.8;"><?php echo esc_html( $done['result_summary'] ); ?></p>
 						<?php endif; ?>
+						<?php if ( ! empty( $done['screenshots'] ) && is_array( $done['screenshots'] ) ) : ?>
+							<div class="ahv-rm-shots">
+								<?php foreach ( $done['screenshots'] as $shot ) : ?>
+									<?php
+									$shot_url = isset( $shot['url'] ) ? (string) $shot['url'] : '';
+									$shot_cap = isset( $shot['caption'] ) && '' !== $shot['caption'] ? (string) $shot['caption'] : 'پیش‌نمایش تغییر ثبت‌شده';
+									if ( '' === $shot_url ) {
+										continue;
+									}
+									?>
+									<button
+										type="button"
+										class="ahv-rm-shot-card"
+										data-ahv-shot-url="<?php echo esc_url( $shot_url ); ?>"
+										data-ahv-shot-cap="<?php echo esc_attr( $shot_cap ); ?>"
+									>
+										<img src="<?php echo esc_url( $shot_url ); ?>" alt="<?php echo esc_attr( $shot_cap ); ?>" loading="lazy" class="ahv-rm-shot-thumb" />
+										<div class="ahv-rm-shot-cap" title="<?php echo esc_attr( $shot_cap ); ?>"><?php echo esc_html( $shot_cap ); ?></div>
+									</button>
+								<?php endforeach; ?>
+							</div>
+						<?php endif; ?>
 					</div>
 				<?php endforeach; ?>
 			<?php endif; ?>
+		</div>
+		<?php endif; ?>
+	</div>
+
+	<div class="ahv-rm-lightbox" id="ahv-rm-lightbox" role="dialog" aria-modal="true" aria-label="پیش‌نمایش اسکرین‌شات">
+		<div class="ahv-rm-lightbox-inner">
+			<div class="ahv-rm-lightbox-head">
+				<span class="ahv-rm-lightbox-title" id="ahv-rm-lightbox-title">پیش‌نمایش</span>
+				<button type="button" class="ahv-rm-lightbox-close" id="ahv-rm-lightbox-close" aria-label="بستن">✕</button>
+			</div>
+			<div class="ahv-rm-lightbox-body">
+				<img src="" alt="" id="ahv-rm-lightbox-img" />
+			</div>
 		</div>
 	</div>
 
@@ -1122,6 +1368,34 @@ function ahvazsite_render_roadmap_page() {
 			btn.addEventListener('click', function(){
 				copyText(btn.getAttribute('data-copy-text'), btn);
 			});
+		});
+
+		var lb = document.getElementById('ahv-rm-lightbox');
+		var lbImg = document.getElementById('ahv-rm-lightbox-img');
+		var lbTitle = document.getElementById('ahv-rm-lightbox-title');
+		var lbClose = document.getElementById('ahv-rm-lightbox-close');
+		function closeLb() {
+			if (!lb) return;
+			lb.classList.remove('is-open');
+			if (lbImg) lbImg.src = '';
+		}
+		document.querySelectorAll('[data-ahv-shot-url]').forEach(function(card){
+			card.addEventListener('click', function(){
+				if (!lb || !lbImg) return;
+				lbImg.src = card.getAttribute('data-ahv-shot-url') || '';
+				lbImg.alt = card.getAttribute('data-ahv-shot-cap') || '';
+				if (lbTitle) lbTitle.textContent = card.getAttribute('data-ahv-shot-cap') || 'پیش‌نمایش اسکرین‌شات';
+				lb.classList.add('is-open');
+			});
+		});
+		if (lbClose) lbClose.addEventListener('click', closeLb);
+		if (lb) {
+			lb.addEventListener('click', function(e){
+				if (e.target === lb) closeLb();
+			});
+		}
+		document.addEventListener('keydown', function(e){
+			if (e.key === 'Escape') closeLb();
 		});
 	})();
 	</script>

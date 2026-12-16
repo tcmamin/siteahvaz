@@ -889,7 +889,93 @@
       if (e.key === 'Escape') closeModal();
     });
   }
+  var rcConfig = (window.AHVAZSITE_WP && window.AHVAZSITE_WP.recaptcha) ? window.AHVAZSITE_WP.recaptcha : null;
+  var rcScriptPromise = null;
+  function loadRecaptchaScript() {
+    if (!rcConfig || !rcConfig.enabled || !rcConfig.siteKey) return Promise.resolve(false);
+    if (window.grecaptcha && (rcConfig.version === 'v2' ? typeof window.grecaptcha.render === 'function' : typeof window.grecaptcha.execute === 'function')) {
+      return Promise.resolve(true);
+    }
+    if (rcScriptPromise) return rcScriptPromise;
+    rcScriptPromise = new Promise(function (resolve) {
+      var s = document.createElement('script');
+      s.async = true;
+      s.defer = true;
+      s.src = rcConfig.version === 'v2'
+        ? 'https://www.google.com/recaptcha/api.js?render=explicit&hl=fa'
+        : ('https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(rcConfig.siteKey));
+      s.onload = function () {
+        if (window.grecaptcha && window.grecaptcha.ready) {
+          window.grecaptcha.ready(function () { resolve(true); });
+        } else {
+          resolve(true);
+        }
+      };
+      s.onerror = function () { resolve(false); };
+      document.head.appendChild(s);
+    });
+    return rcScriptPromise;
+  }
+
+  function ensureV2Widget(form) {
+    if (!rcConfig || !rcConfig.enabled || rcConfig.version !== 'v2' || !rcConfig.siteKey) return;
+    if (form.dataset.rcWidgetId) return;
+    var slot = form.querySelector('[data-rc-v2-slot]');
+    if (!slot) {
+      slot = document.createElement('div');
+      slot.setAttribute('data-rc-v2-slot', '1');
+      slot.className = 'my-2 flex justify-center';
+      var errNode = form.querySelector('[data-form-error]');
+      if (errNode && errNode.parentNode) {
+        errNode.parentNode.insertBefore(slot, errNode);
+      } else {
+        form.appendChild(slot);
+      }
+    }
+    loadRecaptchaScript().then(function (ok) {
+      if (!ok || form.dataset.rcWidgetId || !window.grecaptcha || typeof window.grecaptcha.render !== 'function') return;
+      try {
+        var wid = window.grecaptcha.render(slot, { sitekey: rcConfig.siteKey });
+        form.dataset.rcWidgetId = String(wid);
+      } catch (err) {}
+    });
+  }
+
+  function getFormRecaptchaToken(form) {
+    if (!rcConfig || !rcConfig.enabled || !rcConfig.siteKey) return Promise.resolve('');
+    if (rcConfig.version === 'v2') {
+      ensureV2Widget(form);
+      if (form.dataset.rcWidgetId && window.grecaptcha && typeof window.grecaptcha.getResponse === 'function') {
+        return Promise.resolve(window.grecaptcha.getResponse(Number(form.dataset.rcWidgetId)) || '');
+      }
+      return Promise.resolve('');
+    }
+    return loadRecaptchaScript().then(function (ok) {
+      if (!ok || !window.grecaptcha || typeof window.grecaptcha.execute !== 'function') return '';
+      return new Promise(function (resolve) {
+        window.grecaptcha.ready(function () {
+          window.grecaptcha.execute(rcConfig.siteKey, { action: 'inquiry_form' })
+            .then(function (tok) { resolve(tok || ''); })
+            .catch(function () { resolve(''); });
+        });
+      });
+    });
+  }
+
   document.querySelectorAll('[data-inquiry-form]').forEach(function (form) {
+    var primed = false;
+    function primeRecaptcha() {
+      if (primed || !rcConfig || !rcConfig.enabled || !rcConfig.siteKey) return;
+      primed = true;
+      if (rcConfig.version === 'v2') {
+        ensureV2Widget(form);
+      } else {
+        loadRecaptchaScript();
+      }
+    }
+    form.addEventListener('focusin', primeRecaptcha, { passive: true });
+    form.addEventListener('pointerdown', primeRecaptcha, { passive: true });
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = (form.querySelector('[name="name"]')?.value || '').trim();
@@ -900,6 +986,7 @@
       var pageTitle = (form.querySelector('[name="page_title"]')?.value || document.title || '').trim();
       var hasBriefInput = !!form.querySelector('textarea[name="brief"], input[type="text"][name="brief"]');
       var errEl = form.querySelector('[data-form-error]');
+      var submitBtn = form.querySelector('button[type="submit"]');
 
       if (name.length < 2 || contact.length < 5 || (hasBriefInput && brief.length < 5)) {
         if (errEl) {
@@ -919,32 +1006,55 @@
       var successEl = container ? container.parentElement.querySelector('[data-consult-success]') : null;
 
       if (window.AHVAZSITE_WP && window.AHVAZSITE_WP.ajaxUrl) {
-        var params = new URLSearchParams({
-          action: 'ahvazsite_inquiry',
-          nonce: window.AHVAZSITE_WP.nonce || '',
-          name: name,
-          contact: contact,
-          service: service,
-          brief: brief,
-          page_url: pageUrl,
-          page_title: pageTitle
-        });
-        fetch(window.AHVAZSITE_WP.ajaxUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: params.toString()
-        })
-          .then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            if (container) container.classList.add('hidden');
-            if (successEl) successEl.classList.remove('hidden');
-          })
-          .catch(function () {
+        if (submitBtn) submitBtn.disabled = true;
+        getFormRecaptchaToken(form).then(function (rcToken) {
+          if (rcConfig && rcConfig.enabled && rcConfig.version === 'v2' && !rcToken) {
+            if (submitBtn) submitBtn.disabled = false;
             if (errEl) {
-              errEl.textContent = 'خطا در ارسال درخواست. لطفاً مجدداً تلاش کنید.';
+              errEl.textContent = 'لطفاً تیک «من ربات نیستم» را بزنید.';
               errEl.classList.remove('hidden');
             }
+            return;
+          }
+          var params = new URLSearchParams({
+            action: 'ahvazsite_inquiry',
+            nonce: window.AHVAZSITE_WP.nonce || '',
+            name: name,
+            contact: contact,
+            service: service,
+            brief: brief,
+            page_url: pageUrl,
+            page_title: pageTitle,
+            recaptcha_token: rcToken || ''
           });
+          fetch(window.AHVAZSITE_WP.ajaxUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: params.toString()
+          })
+            .then(function (res) {
+              return res.json().catch(function () { return {}; }).then(function (data) {
+                if (!res.ok || (data && data.success === false)) {
+                  var msg = (data && data.data && data.data.message) ? data.data.message : 'خطا در ارسال درخواست. لطفاً مجدداً تلاش کنید.';
+                  throw new Error(msg);
+                }
+                if (container) container.classList.add('hidden');
+                if (successEl) successEl.classList.remove('hidden');
+              });
+            })
+            .catch(function (err) {
+              if (rcConfig && rcConfig.version === 'v2' && form.dataset.rcWidgetId && window.grecaptcha && typeof window.grecaptcha.reset === 'function') {
+                try { window.grecaptcha.reset(Number(form.dataset.rcWidgetId)); } catch (e2) {}
+              }
+              if (errEl) {
+                errEl.textContent = (err && err.message) ? err.message : 'خطا در ارسال درخواست. لطفاً مجدداً تلاش کنید.';
+                errEl.classList.remove('hidden');
+              }
+            })
+            .finally(function () {
+              if (submitBtn) submitBtn.disabled = false;
+            });
+        });
         return;
       }
 

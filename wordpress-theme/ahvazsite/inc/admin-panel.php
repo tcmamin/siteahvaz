@@ -116,8 +116,16 @@ function ahvazsite_save_settings_handler() {
 		'smsEnabled'       => ! empty( $raw['smsEnabled'] ) ? '1' : '0',
 		'smsUsername'      => sanitize_text_field( $raw['smsUsername'] ?? '' ),
 		'smsPassword'      => sanitize_text_field( $raw['smsPassword'] ?? '' ),
-		'smsPatternId'     => sanitize_text_field( $raw['smsPatternId'] ?? '' ),
-		'smsAdminMobiles'  => sanitize_textarea_field( $raw['smsAdminMobiles'] ?? '' ),
+		'smsPatternId'        => sanitize_text_field( $raw['smsPatternId'] ?? '' ),
+		'smsAdminMobiles'     => sanitize_textarea_field( $raw['smsAdminMobiles'] ?? '' ),
+		'recaptchaEnabled'    => ! empty( $raw['recaptchaEnabled'] ) ? '1' : '0',
+		'recaptchaVersion'    => in_array( ( $raw['recaptchaVersion'] ?? 'v3' ), array( 'v3', 'v2' ), true ) ? $raw['recaptchaVersion'] : 'v3',
+		'recaptchaSiteKey'    => sanitize_text_field( $raw['recaptchaSiteKey'] ?? '' ),
+		'recaptchaSecretKey'  => sanitize_text_field( $raw['recaptchaSecretKey'] ?? '' ),
+		'recaptchaEnableForms'=> ! empty( $raw['recaptchaEnableForms'] ) ? '1' : '0',
+		'recaptchaEnableLogin'=> ! empty( $raw['recaptchaEnableLogin'] ) ? '1' : '0',
+		'recaptchaMinScore'   => in_array( (string) ( $raw['recaptchaMinScore'] ?? '0.5' ), array( '0.3', '0.5', '0.7' ), true ) ? (string) $raw['recaptchaMinScore'] : '0.5',
+		'recaptchaFailOpen'   => ! empty( $raw['recaptchaFailOpen'] ) ? '1' : '0',
 	);
 
 	if ( isset( $raw['services'] ) && is_array( $raw['services'] ) ) {
@@ -229,6 +237,7 @@ function ahvazsite_render_settings_page() {
 			<button type="button" class="ahv-tab-btn" data-ahv-tab="seobox">متن سئو صفحه اصلی</button>
 			<button type="button" class="ahv-tab-btn" data-ahv-tab="media">تصاویر استودیو</button>
 			<button type="button" class="ahv-tab-btn" data-ahv-tab="sms">پیامک ملی‌پیامک</button>
+			<button type="button" class="ahv-tab-btn" data-ahv-tab="recaptcha">امنیت و کپچا (reCAPTCHA)</button>
 		</div>
 
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -444,6 +453,78 @@ function ahvazsite_render_settings_page() {
 نام: {0}
 شماره تماس: {1}</pre>
 						<div style="margin-top:6px;font-size:12px;color:#42526E;">متغیرها به ترتیب: <code>{0}</code> نام کاربر، <code>{1}</code> شماره تماس.</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="ahv-panel" data-ahv-panel="recaptcha">
+				<div class="ahv-card">
+					<h2>تنظیمات امنیتی Google reCAPTCHA (ورود وردپرس و تمام فرم‌های سایت)</h2>
+					<?php
+					$rc_ready = ( ( $opts['recaptchaEnabled'] ?? '0' ) === '1' && '' !== trim( (string) ( $opts['recaptchaSiteKey'] ?? '' ) ) && '' !== trim( (string) ( $opts['recaptchaSecretKey'] ?? '' ) ) );
+					?>
+					<div style="margin-bottom:16px;padding:12px 16px;border-radius:12px;font-size:13px;font-weight:700;<?php echo $rc_ready ? 'background:#E8F5EE;color:#146C3E;border:1px solid #9BD8B6;' : 'background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;'; ?>">
+						<?php if ( $rc_ready ) : ?>
+							✓ Google reCAPTCHA فعال است (نسخه <?php echo esc_html( strtoupper( $opts['recaptchaVersion'] ?? 'v3' ) ); ?>) — فرم‌ها و ورود بدون کاهش سرعت PageSpeed محافظت می‌شوند.
+						<?php else : ?>
+							⚠ در حال انتظار برای کلیدها: تا زمانی که هر دو کلید (Site Key و Secret Key) را وارد و تیک فعال‌سازی را نزنید، هیچ محدودیتی روی ورود و فرم‌ها اعمال نمی‌شود.
+						<?php endif; ?>
+					</div>
+
+					<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
+						<label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;">
+							<input type="checkbox" name="ahvazsite[recaptchaEnabled]" value="1" <?php checked( ( $opts['recaptchaEnabled'] ?? '0' ), '1' ); ?> />
+							<span>فعال‌سازی Google reCAPTCHA روی سایت</span>
+						</label>
+						<label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
+							<input type="checkbox" name="ahvazsite[recaptchaEnableForms]" value="1" <?php checked( ( $opts['recaptchaEnableForms'] ?? '1' ), '1' ); ?> />
+							<span>محافظت از همه فرم‌های مشاوره و تماس (قبل از ذخیره لید و ارسال پیامک ملی‌پیامک — لود تنبل بدون افت امتیاز ۱۰۰ سرعت)</span>
+						</label>
+						<label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
+							<input type="checkbox" name="ahvazsite[recaptchaEnableLogin]" value="1" <?php checked( ( $opts['recaptchaEnableLogin'] ?? '1' ), '1' ); ?> />
+							<span>محافظت از صفحه ورود مدیریت وردپرس (<code>wp-login.php</code>)</span>
+						</label>
+						<label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#42526E;cursor:pointer;">
+							<input type="checkbox" name="ahvazsite[recaptchaFailOpen]" value="1" <?php checked( ( $opts['recaptchaFailOpen'] ?? '1' ), '1' ); ?> />
+							<span>حالت ایمن ضدقفل‌شدن روی صفحه ورود: اگر ارتباط سرور با گوگل موقتاً قطع شد، جلوی ورود مدیران گرفته نشود (پیشنهادی)</span>
+						</label>
+					</div>
+
+					<div class="ahv-grid">
+						<div class="ahv-field">
+							<label>نسخه Google reCAPTCHA</label>
+							<select name="ahvazsite[recaptchaVersion]">
+								<option value="v3" <?php selected( ( $opts['recaptchaVersion'] ?? 'v3' ), 'v3' ); ?>>reCAPTCHA v3 — نامرئی و هوشمند (پیشنهادی)</option>
+								<option value="v2" <?php selected( ( $opts['recaptchaVersion'] ?? 'v3' ), 'v2' ); ?>>reCAPTCHA v2 — چک‌باکس «من ربات نیستم»</option>
+							</select>
+						</div>
+						<div class="ahv-field">
+							<label>حداقل امتیاز مجاز (مخصوص v3)</label>
+							<select name="ahvazsite[recaptchaMinScore]">
+								<option value="0.3" <?php selected( (string) ( $opts['recaptchaMinScore'] ?? '0.5' ), '0.3' ); ?>>۰.۳ (آسان‌گیر)</option>
+								<option value="0.5" <?php selected( (string) ( $opts['recaptchaMinScore'] ?? '0.5' ), '0.5' ); ?>>۰.۵ (متعادل — پیشنهادی)</option>
+								<option value="0.7" <?php selected( (string) ( $opts['recaptchaMinScore'] ?? '0.5' ), '0.7' ); ?>>۰.۷ (سخت‌گیرانه)</option>
+							</select>
+						</div>
+						<div class="ahv-field">
+							<label>کلید سایت (Site Key)</label>
+							<input type="text" dir="ltr" name="ahvazsite[recaptchaSiteKey]" value="<?php echo esc_attr( $opts['recaptchaSiteKey'] ?? '' ); ?>" placeholder="6Lc..." />
+						</div>
+						<div class="ahv-field">
+							<label>کلید محرمانه (Secret Key)</label>
+							<input type="password" dir="ltr" name="ahvazsite[recaptchaSecretKey]" value="<?php echo esc_attr( $opts['recaptchaSecretKey'] ?? '' ); ?>" placeholder="6Lc..." autocomplete="new-password" />
+						</div>
+					</div>
+
+					<div style="margin-top:16px;background:#F4F8FF;border:1px solid rgba(0,113,227,0.2);border-radius:12px;padding:14px 16px;font-size:12.5px;line-height:1.95;color:#071933;">
+						<strong style="display:block;margin-bottom:6px;color:#0071E3;">راهنمای سریع ساخت کلید Google reCAPTCHA با اکانت اهواز سایت:</strong>
+						<ol style="margin:0;padding:0 18px 0 0;">
+							<li>با اکانت گوگل اهواز سایت وارد <a href="https://www.google.com/recaptcha/admin/create" target="_blank" rel="noopener" style="color:#0071E3;font-weight:700;">google.com/recaptcha/admin/create ↖</a> شوید.</li>
+							<li>در بخش <strong>Label</strong> بنویسید: <code>siteahvaz.ir</code></li>
+							<li>در بخش <strong>reCAPTCHA type</strong> گزینه <strong>Score based (v3)</strong> (پیشنهادی، نامرئی) یا <strong>Challenge (v2) ← I'm not a robot</strong> را انتخاب کنید (با انتخاب بالا هماهنگ باشد).</li>
+							<li>در بخش <strong>Domains</strong> دامنه <code>siteahvaz.ir</code> (و در صورت نیاز <code>www.siteahvaz.ir</code>) را اضافه کنید و <strong>Submit</strong> بزنید.</li>
+							<li>کلیدهای <strong>Site Key</strong> و <strong>Secret Key</strong> نمایش داده‌شده را همین‌جا وارد کرده، تیک فعال‌سازی را بزنید و <strong>ذخیره تغییرات</strong> را کلیک کنید.</li>
+						</ol>
 					</div>
 				</div>
 			</div>

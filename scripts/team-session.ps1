@@ -1,6 +1,6 @@
 ﻿param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("status", "start", "log", "deploy", "finish", "roadmap", "roadmap-complete", "roadmap-update")]
+    [ValidateSet("status", "start", "log", "deploy", "finish", "roadmap", "roadmap-complete", "roadmap-update", "roadmap-attach-screenshots")]
     [string]$Action,
 
     [string]$Editor = "",
@@ -12,6 +12,7 @@
     [string[]]$Files = @(),
     [int]$DayId = 0,
     [string]$NextDayJsonFile = "",
+    [string]$ScreenshotsJsonFile = "",
     [string]$CommitUrl = "",
     [switch]$Force,
     [switch]$SkipBuild
@@ -100,6 +101,47 @@ function Invoke-RoadmapApi {
     } finally {
         Remove-Item $tmp -Force -ErrorAction SilentlyContinue
     }
+}
+
+function Upload-RoadmapScreenshots {
+    param([string]$JsonFile)
+    $uploaded = @()
+    if (-not $JsonFile -or -not (Test-Path $JsonFile)) {
+        return $uploaded
+    }
+    $items = (Get-Content $JsonFile -Encoding UTF8 -Raw) | ConvertFrom-Json
+    if ($items -isnot [System.Array]) {
+        $items = @($items)
+    }
+    foreach ($it in $items) {
+        if (-not $it) { continue }
+        $caption = if ($it.caption) { [string]$it.caption } else { "" }
+        if ($it.url -and ([string]$it.url).StartsWith("http")) {
+            $uploaded += @{ url = [string]$it.url; caption = $caption }
+            continue
+        }
+        $localPath = if ($it.path) { [string]$it.path } else { "" }
+        if (-not $localPath -or -not (Test-Path $localPath)) {
+            Write-Host "Warning: screenshot not found, skipping: $localPath"
+            continue
+        }
+        $bytes = [System.IO.File]::ReadAllBytes($localPath)
+        $b64 = [Convert]::ToBase64String($bytes)
+        $fname = [System.IO.Path]::GetFileName($localPath)
+        $upRes = Invoke-RoadmapApi @{
+            action      = "upload_screenshot"
+            filename    = $fname
+            caption     = $caption
+            data_base64 = $b64
+        }
+        if ($upRes.Code -eq 200 -and $upRes.Body.ok -and $upRes.Body.url) {
+            $uploaded += @{ url = [string]$upRes.Body.url; caption = $caption }
+            Write-Host "  SCREENSHOT_UPLOADED | $fname -> $($upRes.Body.url)"
+        } else {
+            Write-Host "Warning: screenshot upload failed for $fname (HTTP $($upRes.Code))"
+        }
+    }
+    return $uploaded
 }
 
 function Write-RoadmapSummary {
@@ -252,12 +294,14 @@ if ($Action -eq "roadmap") {
 
 if ($Action -eq "roadmap-complete") {
     $summaryText = if ($Message) { $Message } elseif ($Note) { $Note } elseif ($ChangesList.Count -gt 0) { $ChangesList -join " | " } else { "تسک‌های امروز رودمپ اجرا و روی سایت منتشر شد." }
+    $uploadedShots = @(Upload-RoadmapScreenshots -JsonFile $ScreenshotsJsonFile)
     $payload = @{
-        action     = "complete"
-        day_id     = $DayId
-        editor     = $Editor
-        summary    = $summaryText
-        commit_url = $CommitUrl
+        action      = "complete"
+        day_id      = $DayId
+        editor      = $Editor
+        summary     = $summaryText
+        commit_url  = $CommitUrl
+        screenshots = $uploadedShots
     }
     if ($NextDayJsonFile -and (Test-Path $NextDayJsonFile)) {
         $nextRaw = Get-Content $NextDayJsonFile -Encoding UTF8 -Raw
@@ -267,11 +311,31 @@ if ($Action -eq "roadmap-complete") {
     if ($res.Code -ne 200) {
         throw "Roadmap complete API returned HTTP $($res.Code): $($res.Body | ConvertTo-Json -Compress)"
     }
-    Write-Host "ROADMAP_DAY_COMPLETED | Completed: #$($res.Body.completed_day.id) ($($res.Body.completed_day.title))"
+    Write-Host "ROADMAP_DAY_COMPLETED | Completed: #$($res.Body.completed_day.id) ($($res.Body.completed_day.title)) | Screenshots: $($uploadedShots.Count)"
     if ($res.Body.appended_day) {
         Write-Host "ROADMAP_DAY_APPENDED | NewDay: #$($res.Body.appended_day.id) ($($res.Body.appended_day.title))"
     }
     Write-Host "ROADMAP_NEXT_TODAY | #$($res.Body.today.id) ($($res.Body.today.title))"
+    exit 0
+}
+
+if ($Action -eq "roadmap-attach-screenshots") {
+    if (-not $ScreenshotsJsonFile -or -not (Test-Path $ScreenshotsJsonFile)) {
+        throw "Please provide a valid -ScreenshotsJsonFile for roadmap-attach-screenshots."
+    }
+    $uploadedShots = @(Upload-RoadmapScreenshots -JsonFile $ScreenshotsJsonFile)
+    if ($uploadedShots.Count -eq 0) {
+        throw "No screenshots were uploaded."
+    }
+    $res = Invoke-RoadmapApi @{
+        action      = "attach_screenshots"
+        day_id      = $DayId
+        screenshots = $uploadedShots
+    }
+    if ($res.Code -ne 200) {
+        throw "Roadmap attach_screenshots API returned HTTP $($res.Code): $($res.Body | ConvertTo-Json -Compress)"
+    }
+    Write-Host "ROADMAP_SCREENSHOTS_ATTACHED | DayId: #$($res.Body.completed_day.id) | Count: $($uploadedShots.Count)"
     exit 0
 }
 

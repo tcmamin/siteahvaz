@@ -47,16 +47,28 @@ This workspace uses `scripts/team-session.ps1` + the WordPress REST lock & run-l
        "prompt": "وصل شو و کارای امروز رودمپ اهواز سایت رو انجام بده: ..."
      }
      ```
-  3. Complete the day and append the new Day +7 (keeping the rolling queue at 7 upcoming days):
+  3. **Visual Proof Screenshots (Mandatory for every completed roadmap day)**:
+     - Save 1–4 crisp live verification screenshots (Desktop/Mobile UI changes, new articles/sections, Search Console, or PageSpeed results) and list them in a UTF-8 JSON file (`screenshots.json` in scratch/temp):
+       ```json
+       [
+         { "path": "C:/.../shot1.png", "caption": "توضیح کوتاه فارسی تغییر انجام‌شده" },
+         { "path": "C:/.../shot2.png", "caption": "نمای موبایل / تایید سرچ کنسول" }
+       ]
+       ```
+     - Pass `-ScreenshotsJsonFile screenshots.json` to `roadmap-complete` (or use `-Action roadmap-attach-screenshots -DayId <id> -ScreenshotsJsonFile screenshots.json` to attach to an already-completed day). Images are uploaded into `wp-content/uploads/ahvazsite-roadmap/YYYY-MM/` and rendered as an interactive lightbox gallery under each completed day in **پیشخوان ← اهواز سایت ← رودمپ اهواز سایت**.
+  4. Complete the day and append the new Day +7 (keeping the rolling queue at 7 upcoming days):
      ```powershell
-     powershell -ExecutionPolicy Bypass -File scripts\team-session.ps1 -Action roadmap-complete -DayId <id> -MessageFile summary.txt -NextDayJsonFile next-day.json
+     powershell -ExecutionPolicy Bypass -File scripts\team-session.ps1 -Action roadmap-complete -DayId <id> -MessageFile summary.txt -NextDayJsonFile next-day.json -ScreenshotsJsonFile screenshots.json
      ```
-  4. If priorities on the site have evolved and an upcoming day can be made sharper, upgrade it with:
+  5. If priorities on the site have evolved and an upcoming day can be made sharper, upgrade it with:
      ```powershell
      powershell -ExecutionPolicy Bypass -File scripts\team-session.ps1 -Action roadmap-update -DayId <id> -NextDayJsonFile updated-day.json
      ```
 - **Google Search Console Sitemap Routine**:
   - Whenever a session publishes a new blog article, service/pricing page, or portfolio archive/sitemap, refresh the corresponding sitemap (`post-sitemap.xml`, `page-sitemap.xml`, and/or `sitemap_index.xml`) in Google Search Console (**Indexing → Sitemaps**, non-CAPTCHA only — never click CAPTCHA-gated Request Indexing). Include this check as a routine item whenever content or pages are added.
+- **Anti-Cannibalization Pre-Check (Mandatory Before Any New Article, Landing Page, or Roadmap Day +7)**:
+  - Before writing a new article, building a new landing page, or appending a content-focused Day +7 to the roadmap, ALWAYS query live WP pages and posts (`/wp-json/wp/v2/pages` + `/wp-json/wp/v2/posts`) and verify the proposed primary keyword + search intent does NOT duplicate or compete with any existing URL.
+  - Enforce **1 Search Intent = 1 Primary URL**: never have both a landing page and a blog article competing for the same keyword (e.g., `طراحی سایت دندانپزشکی در اهواز` or `طراحی سایت فروشگاهی در اهواز`). Supporting articles must target distinct long-tail/informational queries (e.g., Google Business Profile / checklists / mistakes / technical guides) and link cleanly to the primary pillar URL.
 
 ## 2. Live Preview / Deploy & Activity Logging During Editing
 - Whenever theme files (`wordpress-theme/ahvazsite/*`) or Tailwind classes are changed and should be previewed live on `https://siteahvaz.ir/`:

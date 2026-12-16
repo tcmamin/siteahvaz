@@ -465,6 +465,37 @@ if ( $latest_articles->have_posts() ) :
 			</div>
 		</div>
 
+		<div aria-label="تضمین‌های همکاری با اهواز سایت" class="mt-5 grid grid-cols-1 divide-y divide-[#071933]/[0.07] rounded-[20px] border border-[#071933]/[0.08] bg-white/95 shadow-[0_10px_30px_rgba(7,25,51,0.03)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:divide-x-reverse">
+			<div class="flex items-start gap-3 px-5 py-4">
+				<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[12px] font-bold text-[#0071E3]" aria-hidden="true">✓</span>
+				<div>
+					<div class="text-[13px] font-bold text-[#071933]">۱۰+ سال سابقه در اهواز</div>
+					<p class="mt-0.5 text-[12px] leading-[1.65] text-[#42526E]">تجربه اجرای پروژه‌های شرکتی، فروشگاهی و کلینیکی</p>
+				</div>
+			</div>
+			<div class="flex items-start gap-3 px-5 py-4">
+				<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[12px] font-bold text-[#0071E3]" aria-hidden="true">✓</span>
+				<div>
+					<div class="text-[13px] font-bold text-[#071933]">قرارداد مکتوب و شفاف</div>
+					<p class="mt-0.5 text-[12px] leading-[1.65] text-[#42526E]">زمان‌بندی مرحله‌به‌مرحله بدون هزینه‌های پنهان</p>
+				</div>
+			</div>
+			<div class="flex items-start gap-3 px-5 py-4">
+				<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[12px] font-bold text-[#0071E3]" aria-hidden="true">✓</span>
+				<div>
+					<div class="text-[13px] font-bold text-[#071933]">پشتیبانی واقعی پس از تحویل</div>
+					<p class="mt-0.5 text-[12px] leading-[1.65] text-[#42526E]">آموزش کامل مدیریت سایت و همراهی فنی مستمر</p>
+				</div>
+			</div>
+			<div class="flex items-start gap-3 px-5 py-4">
+				<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[12px] font-bold text-[#0071E3]" aria-hidden="true">✓</span>
+				<div>
+					<div class="text-[13px] font-bold text-[#071933]">مشاوره حضوری در کیانپارس</div>
+					<p class="mt-0.5 text-[12px] leading-[1.65] text-[#42526E]">امکان جلسه حضوری یا تماس مستقیم با تیم فنی</p>
+				</div>
+			</div>
+		</div>
+
 		<?php
 		get_template_part(
 			'template-parts/inquiry-wizard',

@@ -18,6 +18,8 @@ require_once get_template_directory() . '/inc/landing-metaboxes.php';
 require_once get_template_directory() . '/inc/portfolio.php';
 require_once get_template_directory() . '/inc/team-lock.php';
 require_once get_template_directory() . '/inc/roadmap.php';
+require_once get_template_directory() . '/inc/keyword-sheet.php';
+require_once get_template_directory() . '/inc/recaptcha.php';
 
 add_filter( 'use_block_editor_for_post', '__return_false', 100 );
 add_filter( 'use_block_editor_for_post_type', '__return_false', 100 );
@@ -112,6 +114,7 @@ function ahvazsite_enqueue_assets() {
 			)
 		);
 
+		$rc_cfg = function_exists( 'ahvazsite_get_recaptcha_config' ) ? ahvazsite_get_recaptcha_config() : array();
 		wp_localize_script(
 			'ahvazsite-app-script',
 			'AHVAZSITE_WP',
@@ -121,6 +124,11 @@ function ahvazsite_enqueue_assets() {
 				'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
 				'nonce'      => wp_create_nonce( 'ahvazsite_inquiry_nonce' ),
 				'calcConfig' => ahvazsite_get_calculator_config(),
+				'recaptcha'  => array(
+					'enabled' => ! empty( $rc_cfg['forForms'] ),
+					'version' => (string) ( $rc_cfg['version'] ?? 'v3' ),
+					'siteKey' => ! empty( $rc_cfg['forForms'] ) ? (string) ( $rc_cfg['siteKey'] ?? '' ) : '',
+				),
 			)
 		);
 	}
@@ -636,10 +644,23 @@ function ahvazsite_notify_admins_sms( $name, $contact, $source_label ) {
 function ahvazsite_handle_inquiry() {
 	check_ajax_referer( 'ahvazsite_inquiry_nonce', 'nonce' );
 
-	$name    = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
-	$contact = isset( $_POST['contact'] ) ? sanitize_text_field( wp_unslash( $_POST['contact'] ) ) : '';
-	$service = isset( $_POST['service'] ) ? sanitize_text_field( wp_unslash( $_POST['service'] ) ) : '';
-	$brief   = isset( $_POST['brief'] ) ? sanitize_textarea_field( wp_unslash( $_POST['brief'] ) ) : '';
+	if ( function_exists( 'ahvazsite_verify_recaptcha_token' ) ) {
+		$rc_token = isset( $_POST['recaptcha_token'] ) ? sanitize_text_field( wp_unslash( $_POST['recaptcha_token'] ) ) : '';
+		$rc_check = ahvazsite_verify_recaptcha_token( $rc_token, 'forms' );
+		if ( empty( $rc_check['ok'] ) ) {
+			wp_send_json_error(
+				array( 'message' => $rc_check['message'] ?? 'تایید امنیتی گوگل کپچا انجام نشد؛ لطفاً مجدداً تلاش کنید.' ),
+				403
+			);
+		}
+	}
+
+	$name       = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
+	$contact    = isset( $_POST['contact'] ) ? sanitize_text_field( wp_unslash( $_POST['contact'] ) ) : '';
+	$service    = isset( $_POST['service'] ) ? sanitize_text_field( wp_unslash( $_POST['service'] ) ) : '';
+	$brief      = isset( $_POST['brief'] ) ? sanitize_textarea_field( wp_unslash( $_POST['brief'] ) ) : '';
+	$page_url   = isset( $_POST['page_url'] ) ? esc_url_raw( wp_unslash( $_POST['page_url'] ) ) : '';
+	$page_title = isset( $_POST['page_title'] ) ? sanitize_text_field( wp_unslash( $_POST['page_title'] ) ) : '';
 
 	if ( empty( $name ) || empty( $contact ) || empty( $brief ) ) {
 		wp_send_json_error( array( 'message' => 'لطفاً فیلدهای الزامی را تکمیل کنید.' ), 400 );
@@ -657,6 +678,12 @@ function ahvazsite_handle_inquiry() {
 		update_post_meta( $lead_id, '_lead_contact', $contact );
 		update_post_meta( $lead_id, '_lead_service', $service );
 		update_post_meta( $lead_id, '_lead_status', 'new' );
+		if ( '' !== $page_url ) {
+			update_post_meta( $lead_id, '_lead_page_url', $page_url );
+		}
+		if ( '' !== $page_title ) {
+			update_post_meta( $lead_id, '_lead_page_title', $page_title );
+		}
 	}
 
 	if ( function_exists( 'ahvazsite_notify_admins_sms' ) ) {

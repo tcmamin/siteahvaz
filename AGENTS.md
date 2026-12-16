@@ -5,6 +5,17 @@
 - **Automatic Daily Roadmap Execution («رودمپ اهواز سایت»)**:
   - Running `scripts/team-session.ps1 -Action start` automatically fetches **Today's Roadmap Day** from WordPress (`https://siteahvaz.ir/wp-json/ahvazsite/v1/roadmap`).
   - If the user says `"کارای امروز اهواز سایت رو انجام بده"` OR connects/starts a session without specifying a different custom task (e.g., `"وصل شو"`, `"شروع کن"`, `"پیمان شروع"`), immediately present Today's Roadmap Day and start executing its tasks end-to-end!
-  - Once Today's Roadmap tasks are implemented and verified live on `https://siteahvaz.ir/`, ALWAYS complete the day via `scripts/team-session.ps1 -Action roadmap-complete` and pass a fresh, smarter, continuously-upgraded **Day +7** JSON (`-NextDayJsonFile`) so the rolling 7-day roadmap always stays at 7 upcoming days and continuously improves the website.
+  - Once Today's Roadmap tasks are implemented and verified live on `https://siteahvaz.ir/`, ALWAYS complete the day via `scripts/team-session.ps1 -Action roadmap-complete` and pass a fresh, smarter, continuously-upgraded **Day +7** JSON (`-NextDayJsonFile`) AND a UTF-8 **visual screenshots manifest** (`-ScreenshotsJsonFile`, 1–4 real screenshots of what was added/verified with clear Persian captions) so the rolling 7-day roadmap always stays at 7 upcoming days AND every completed day in WordPress Admin («تاریخچه روزهای تکمیل‌شده») includes both text and visual proof.
   - **Search Console Sitemap Routine**: Whenever a new article, landing page, or CPT page is published (or as part of the next daily run), include re-submitting the updated sitemap (`post-sitemap.xml`, `page-sitemap.xml`, or `sitemap_index.xml`) in Google Search Console's **Sitemaps** section (non-CAPTCHA only; never click CAPTCHA-gated Request Indexing).
+- **Strict Anti-Cannibalization SEO Rule (جلوگیری کامل از کنیبالیزیشن کلمات کلیدی)**:
+  - Before creating **any** new blog article, service/industry landing page, or Roadmap Day +7 topic, ALWAYS inspect existing live pages and posts (`GET /wp-json/wp/v2/pages` and `/wp-json/wp/v2/posts`) to verify that **no existing URL already targets the same primary keyword or search intent**.
+  - **One Search Intent = One Canonical URL**:
+    - `/` owns commercial `طراحی سایت در اهواز` / `طراحی سایت اهواز`.
+    - `/website-design-pricing/` owns `تعرفه و قیمت طراحی سایت در اهواز`.
+    - `/ecommerce-website-design-ahvaz/` owns `طراحی سایت فروشگاهی در اهواز`.
+    - `/local-seo-ahvaz-business-growth/` owns `سئو سایت در اهواز`.
+    - `/medical-clinic-website-design-ahvaz/` owns `طراحی سایت پزشکی و کلینیک در اهواز`.
+    - `/best-web-design-company-ahvaz-checklist/` owns `بهترین شرکت طراحی سایت در اهواز / چک‌لیست قرارداد`.
+    - `/ahvaz-web-design-complete-guide/` must stay strictly informational (`مراحل و راهنمای ساختار فنی طراحی سایت`) and link up to `/` rather than competing commercially.
+  - Never create both a landing page AND a blog post targeting the exact same head keyword/intent (e.g., if a commercial landing page exists for an industry, supporting articles must target distinct long-tail/informational intents such as checklists, costs, mistakes, or Google Maps/Local SEO — and link up to the pillar URL with clean anchor text).
 - Never commit `.env` or hardcode FTPS passwords or `TEAM_SYNC_KEY` in any tracked file.
