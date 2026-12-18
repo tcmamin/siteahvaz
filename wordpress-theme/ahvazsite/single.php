@@ -17,16 +17,75 @@ while ( have_posts() ) :
 	$prev_post  = get_previous_post();
 	$next_post  = get_next_post();
 
+	$related_ids  = array();
 	$related_args = array(
-		'post_type'      => 'post',
-		'posts_per_page' => 3,
-		'post__not_in'   => array( $post_id ),
+		'post_type'           => 'post',
+		'posts_per_page'      => 3,
+		'post__not_in'        => array( $post_id ),
 		'ignore_sticky_posts' => true,
+		'fields'              => 'ids',
 	);
 	if ( $primary_cat ) {
 		$related_args['cat'] = $primary_cat->term_id;
 	}
-	$related_q = new WP_Query( $related_args );
+	$related_ids = get_posts( $related_args );
+	if ( count( $related_ids ) < 3 ) {
+		$fill_ids    = get_posts(
+			array(
+				'post_type'           => 'post',
+				'posts_per_page'      => 3 - count( $related_ids ),
+				'post__not_in'        => array_merge( array( $post_id ), $related_ids ),
+				'ignore_sticky_posts' => true,
+				'fields'              => 'ids',
+			)
+		);
+		$related_ids = array_merge( $related_ids, $fill_ids );
+	}
+	$related_q = ! empty( $related_ids )
+		? new WP_Query(
+			array(
+				'post_type'           => 'post',
+				'post__in'            => $related_ids,
+				'orderby'             => 'post__in',
+				'posts_per_page'      => 3,
+				'ignore_sticky_posts' => true,
+			)
+		)
+		: null;
+
+	$share_url   = get_permalink( $post_id );
+	$share_title = get_the_title( $post_id );
+	$wa_share    = 'https://wa.me/?text=' . rawurlencode( $share_title . ' - ' . $share_url );
+	$tg_share    = 'https://t.me/share/url?url=' . rawurlencode( $share_url ) . '&text=' . rawurlencode( $share_title );
+
+	$article_html = apply_filters( 'the_content', get_the_content() );
+	$mid_cta_html = sprintf(
+		'<aside class="ahv-inline-cta" aria-label="برآورد هزینه و مشاوره فنی">'
+		. '<div class="ahv-inline-cta-copy">'
+		. '<span class="ahv-inline-cta-eyebrow">برآورد شفاف پیش از شروع</span>'
+		. '<div class="ahv-inline-cta-title">برنامه ساخت سایت یا رشد سئوی کسب‌وکارتان را دارید؟</div>'
+		. '<p class="ahv-inline-cta-desc">هزینه و زمان اجرای پروژه را در ۳۰ ثانیه محاسبه کنید یا برای مشاوره فنی مستقیم با دفتر اهواز تماس بگیرید.</p>'
+		. '</div>'
+		. '<div class="ahv-inline-cta-actions">'
+		. '<a href="%1$s" class="ahv-inline-cta-primary"><span>محاسبه آنلاین هزینه</span><span aria-hidden="true">←</span></a>'
+		. '<a href="%2$s" class="ahv-inline-cta-secondary"><span>تماس سریع:</span><span dir="ltr">%3$s</span></a>'
+		. '</div>'
+		. '</aside>',
+		esc_url( home_url( '/#calculator' ) ),
+		esc_attr( $contact['phoneHref'] ),
+		esc_html( $contact['phoneDisplay'] )
+	);
+
+	if ( preg_match_all( '/<h2\b[^>]*>/i', $article_html, $h2_matches, PREG_OFFSET_CAPTURE ) && count( $h2_matches[0] ) >= 2 ) {
+		$insert_idx   = count( $h2_matches[0] ) >= 3 ? 2 : 1;
+		$insert_pos   = (int) $h2_matches[0][ $insert_idx ][1];
+		$article_html = substr( $article_html, 0, $insert_pos ) . $mid_cta_html . substr( $article_html, $insert_pos );
+	} elseif ( preg_match_all( '/<\/p>/i', $article_html, $p_matches, PREG_OFFSET_CAPTURE ) && count( $p_matches[0] ) >= 3 ) {
+		$insert_pos   = (int) $p_matches[0][2][1] + strlen( $p_matches[0][2][0] );
+		$article_html = substr( $article_html, 0, $insert_pos ) . $mid_cta_html . substr( $article_html, $insert_pos );
+	} else {
+		$article_html .= $mid_cta_html;
+	}
 	?>
 
 	<section class="relative overflow-hidden bg-transparent pb-8 pt-28 text-[#071933] sm:pb-10 sm:pt-32 lg:pt-36">
@@ -87,7 +146,7 @@ while ( have_posts() ) :
 				<article <?php post_class( 'lg:col-span-8' ); ?>>
 					<div class="rounded-[22px] border border-[#071933]/[0.07] bg-white/95 px-5 py-6 shadow-[0_18px_48px_rgba(7,25,51,0.05)] backdrop-blur-sm sm:rounded-[28px] sm:p-9 lg:p-10">
 						<div class="ahv-article-prose">
-							<?php the_content(); ?>
+							<?php echo $article_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered via the_content + escaped inline CTA. ?>
 						</div>
 
 						<div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#071933]/[0.08] pt-6">
@@ -103,13 +162,36 @@ while ( have_posts() ) :
 								<?php endif; ?>
 							</div>
 
-							<button
-								type="button"
-								data-copy-text="<?php echo esc_url( get_permalink() ); ?>"
-								class="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[#071933]/10 bg-[#F7FAFF] px-4 text-[12px] font-bold text-[#071933] transition-colors hover:border-[#0071E3]/40 hover:text-[#0066CC]"
-							>
-								<span>کپی لینک مقاله</span>
-							</button>
+							<div class="flex flex-wrap items-center gap-2" aria-label="اشتراک‌گذاری مقاله">
+								<button
+									type="button"
+									data-copy-text="<?php echo esc_url( $share_url ); ?>"
+									class="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[#071933]/12 bg-[#F7FAFF] px-3.5 text-[12px] font-bold text-[#071933] transition-colors hover:border-[#0071E3]/40 hover:text-[#0066CC]"
+								>
+									<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+									<span data-copy-label>کپی لینک</span>
+								</button>
+								<a
+									href="<?php echo esc_url( $wa_share ); ?>"
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label="اشتراک‌گذاری مقاله در واتساپ"
+									class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#146C3E]/20 bg-[#ECFDF5] px-3.5 text-[12px] font-bold text-[#146C3E] transition-colors hover:border-[#146C3E]/45 hover:bg-[#DCFCE7]"
+								>
+									<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+									<span>واتساپ</span>
+								</a>
+								<a
+									href="<?php echo esc_url( $tg_share ); ?>"
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label="اشتراک‌گذاری مقاله در تلگرام"
+									class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#0071E3]/20 bg-[#F0F7FF] px-3.5 text-[12px] font-bold text-[#0066CC] transition-colors hover:border-[#0071E3]/45 hover:bg-[#E1EFFE]"
+								>
+									<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+									<span>تلگرام</span>
+								</a>
+							</div>
 						</div>
 					</div>
 
@@ -160,7 +242,7 @@ while ( have_posts() ) :
 				</aside>
 			</div>
 
-			<?php if ( $related_q->have_posts() ) : ?>
+			<?php if ( $related_q && $related_q->have_posts() ) : ?>
 				<div class="mt-16">
 					<div class="flex items-center justify-between gap-4">
 						<div>

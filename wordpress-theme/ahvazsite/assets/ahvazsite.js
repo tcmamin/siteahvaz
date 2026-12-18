@@ -962,6 +962,12 @@
     });
   }
 
+  function normalizeDigits(str) {
+    return String(str || '')
+      .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
+      .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+  }
+
   document.querySelectorAll('[data-inquiry-form]').forEach(function (form) {
     var primed = false;
     function primeRecaptcha() {
@@ -979,7 +985,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = (form.querySelector('[name="name"]')?.value || '').trim();
-      var contact = (form.querySelector('[name="contact"]')?.value || '').trim();
+      var contact = normalizeDigits((form.querySelector('[name="contact"]')?.value || '').trim());
       var service = (form.querySelector('[name="service"]')?.value || '').trim();
       var brief = (form.querySelector('[name="brief"]')?.value || '').trim();
       var pageUrl = (form.querySelector('[name="page_url"]')?.value || window.location.href || '').trim();
@@ -987,6 +993,7 @@
       var hasBriefInput = !!form.querySelector('textarea[name="brief"], input[type="text"][name="brief"]');
       var errEl = form.querySelector('[data-form-error]');
       var submitBtn = form.querySelector('button[type="submit"]');
+      var origSubmitText = submitBtn ? submitBtn.textContent : '';
 
       if (name.length < 2 || contact.length < 5 || (hasBriefInput && brief.length < 5)) {
         if (errEl) {
@@ -1006,10 +1013,16 @@
       var successEl = container ? container.parentElement.querySelector('[data-consult-success]') : null;
 
       if (window.AHVAZSITE_WP && window.AHVAZSITE_WP.ajaxUrl) {
-        if (submitBtn) submitBtn.disabled = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'در حال ثبت درخواست...';
+        }
         getFormRecaptchaToken(form).then(function (rcToken) {
           if (rcConfig && rcConfig.enabled && rcConfig.version === 'v2' && !rcToken) {
-            if (submitBtn) submitBtn.disabled = false;
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = origSubmitText;
+            }
             if (errEl) {
               errEl.textContent = 'لطفاً تیک «من ربات نیستم» را بزنید.';
               errEl.classList.remove('hidden');
@@ -1052,7 +1065,10 @@
               }
             })
             .finally(function () {
-              if (submitBtn) submitBtn.disabled = false;
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = origSubmitText;
+              }
             });
         });
         return;
@@ -1060,6 +1076,21 @@
 
       if (container) container.classList.add('hidden');
       if (successEl) successEl.classList.remove('hidden');
+    });
+  });
+
+  document.querySelectorAll('[data-reset-inquiry]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var successBox = btn.closest('[data-consult-success]');
+      var root = successBox ? successBox.parentElement : null;
+      var wrap = root ? root.querySelector('[data-consult-form-wrap]') : null;
+      var form = wrap ? wrap.querySelector('[data-inquiry-form]') : null;
+      if (form) form.reset();
+      if (successBox) successBox.classList.add('hidden');
+      if (wrap) wrap.classList.remove('hidden');
+      if (wrap && wrap.hasAttribute('data-lp-wizard') && window.ahvGoWizardStep) {
+        window.ahvGoWizardStep(1);
+      }
     });
   });
 
@@ -1144,12 +1175,28 @@
   document.querySelectorAll('[data-copy-text]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var val = btn.getAttribute('data-copy-text') || '';
-      if (!val || !navigator.clipboard) return;
-      navigator.clipboard.writeText(val).then(function () {
-        var orig = btn.textContent;
-        btn.textContent = 'کپی شد ✓';
-        setTimeout(function () { btn.textContent = orig; }, 1600);
-      }).catch(function () {});
+      if (!val) return;
+      var labelEl = btn.querySelector('[data-copy-label]') || btn;
+      var showCopied = function () {
+        var orig = labelEl.textContent;
+        labelEl.textContent = 'کپی شد ✓';
+        setTimeout(function () { labelEl.textContent = orig; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(showCopied).catch(function () {});
+      } else {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = val;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showCopied();
+        } catch (e) {}
+      }
     });
   });
 })();

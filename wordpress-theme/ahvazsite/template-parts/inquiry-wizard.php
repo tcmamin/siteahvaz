@@ -11,6 +11,11 @@ $card_class  = ! empty( $wiz_args['card_class'] ) ? $wiz_args['card_class'] : 'm
 $grid_cols_1 = $is_compact ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4';
 $page_title  = get_the_title() ?: 'لندینگ';
 $page_url    = get_permalink() ?: home_url( '/' );
+$contact     = function_exists( 'ahvazsite_get_contact_info' ) ? ahvazsite_get_contact_info() : array(
+	'phoneDisplay' => '061-91012391',
+	'phoneHref'    => 'tel:06191012391',
+	'workingHours' => 'شنبه تا چهارشنبه، ۹ تا ۱۷',
+);
 ?>
 <div id="inline-contact-box" class="<?php echo esc_attr( $card_class ); ?>">
 	<?php if ( $is_simple ) : ?>
@@ -162,10 +167,33 @@ $page_url    = get_permalink() ?: home_url( '/' );
 	</div>
 	<?php endif; ?>
 
-	<div data-consult-success class="hidden py-4 text-center">
-		<div class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#0071E3]/10 text-[#0071E3]">
+	<div data-consult-success class="hidden py-5 text-center">
+		<div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#ECFDF5] text-[#146C3E]">
 			<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ahv-check-path" d="M5 13l4 4L19 7"/></svg>
 		</div>
-		<span class="mt-2.5 block text-[14.5px] font-bold text-[#0071E3]"><?php echo esc_html( $success_msg ); ?></span>
+		<div class="mt-3 text-[16px] font-bold text-[#071933]">درخواست شما با موفقیت ثبت شد</div>
+		<p class="mx-auto mt-1.5 max-w-md text-[13px] leading-[1.8] text-[#42526E]">
+			<?php echo esc_html( $success_msg ); ?>
+		</p>
+		<div class="mt-3 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#0071E3]/15 bg-[#F4F8FF] px-4 py-1.5 text-[12px] font-semibold text-[#0B2D5C]">
+			<span class="h-2 w-2 rounded-full bg-[#146C3E]" aria-hidden="true"></span>
+			<span>پاسخگویی معمولاً زیر ۲ ساعت در ساعات کاری (<?php echo esc_html( $contact['workingHours'] ); ?>)</span>
+		</div>
+		<div class="mt-5 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
+			<a
+				href="<?php echo esc_attr( $contact['phoneHref'] ); ?>"
+				class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#0071E3] px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#005BB5] sm:w-auto"
+			>
+				<span>تماس مستقیم:</span>
+				<span dir="ltr"><?php echo esc_html( $contact['phoneDisplay'] ); ?></span>
+			</a>
+			<button
+				type="button"
+				data-reset-inquiry
+				class="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-full border border-[#071933]/15 bg-white px-5 text-[12.5px] font-bold text-[#42526E] transition-colors hover:border-[#071933]/35 hover:text-[#071933] sm:w-auto"
+			>
+				ثبت درخواست جدید
+			</button>
+		</div>
 	</div>
 </div>

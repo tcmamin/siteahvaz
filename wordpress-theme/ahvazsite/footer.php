@@ -138,11 +138,17 @@ $services = ahvazsite_get_services();
 			</form>
 		</div>
 
-		<div data-consult-success class="hidden py-8 text-center">
-			<div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#0071E3]/10 text-[#0071E3] text-[22px] font-bold">✓</div>
-			<h3 class="mt-4 text-[20px] font-bold text-[#071933]">درخواست شما ثبت شد</h3>
-			<p class="mt-2 text-[13px] text-[#42526E]">کارشناسان اهواز سایت در کوتاه‌ترین زمان با شما تماس می‌گیرند.</p>
-			<button type="button" data-close-consult class="mt-6 min-h-[42px] cursor-pointer rounded-full bg-[#071933] px-6 text-[13px] font-medium text-white">بستن</button>
+		<div data-consult-success class="hidden py-6 text-center">
+			<div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#ECFDF5] text-[#146C3E] text-[22px] font-bold">✓</div>
+			<h3 class="mt-4 text-[19px] font-bold text-[#071933]">درخواست شما با موفقیت ثبت شد</h3>
+			<p class="mt-2 text-[13px] leading-[1.8] text-[#42526E]">کارشناسان اهواز سایت معمولاً ظرف کمتر از ۲ ساعت در ساعات کاری (<?php echo esc_html( $contact['workingHours'] ); ?>) با شما تماس می‌گیرند.</p>
+			<div class="mt-5 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
+				<a href="<?php echo esc_attr( $contact['phoneHref'] ); ?>" class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-[#0066CC] px-5 text-[13px] font-bold text-white hover:bg-[#005BB5] sm:w-auto">
+					<span>تماس مستقیم:</span>
+					<span dir="ltr"><?php echo esc_html( $contact['phoneDisplay'] ); ?></span>
+				</a>
+				<button type="button" data-close-consult class="min-h-[44px] w-full cursor-pointer rounded-full border border-[#071933]/15 bg-white px-5 text-[13px] font-bold text-[#071933] hover:bg-[#F7FAFF] sm:w-auto">بستن</button>
+			</div>
 		</div>
 	</div>
 </div>
