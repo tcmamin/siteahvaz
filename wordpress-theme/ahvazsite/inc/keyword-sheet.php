@@ -713,6 +713,49 @@ function ahvazsite_register_keyword_sheet_routes() {
 						);
 					}
 
+					if ( 'append_internal_link' === $action ) {
+						$post_id = absint( $params['post_id'] ?? 0 );
+						$needle  = trim( (string) ( $params['needle'] ?? '' ) );
+						$html    = trim( (string) ( $params['html'] ?? '' ) );
+						$post    = $post_id > 0 ? get_post( $post_id ) : null;
+						if ( ! $post || '' === $html ) {
+							return new WP_REST_Response( array( 'error' => 'INVALID_PARAMS' ), 400 );
+						}
+						if ( '' !== $needle && false !== strpos( (string) $post->post_content, $needle ) ) {
+							return new WP_REST_Response(
+								array(
+									'ok'      => true,
+									'post_id' => $post_id,
+									'skipped' => true,
+								),
+								200
+							);
+						}
+						$updated_content = rtrim( (string) $post->post_content ) . "\n\n" . wp_kses_post( $html );
+						$res_id          = wp_update_post(
+							array(
+								'ID'           => $post_id,
+								'post_content' => $updated_content,
+							),
+							true
+						);
+						if ( is_wp_error( $res_id ) ) {
+							return new WP_REST_Response( array( 'error' => 'UPDATE_FAILED' ), 500 );
+						}
+						if ( class_exists( '\RankMath\Sitemap\Cache' ) && method_exists( '\RankMath\Sitemap\Cache', 'invalidate_storage' ) ) {
+							\RankMath\Sitemap\Cache::invalidate_storage();
+						}
+						return new WP_REST_Response(
+							array(
+								'ok'        => true,
+								'post_id'   => $post_id,
+								'skipped'   => false,
+								'permalink' => get_permalink( $post_id ),
+							),
+							200
+						);
+					}
+
 					return new WP_REST_Response( array( 'error' => 'INVALID_ACTION' ), 400 );
 				},
 				'permission_callback' => '__return_true',

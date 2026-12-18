@@ -76,6 +76,19 @@ if ( empty( $nav_items ) ) {
 			$meta_desc = 'درباره استودیوی طراحی و مهندسی دیجیتال اهواز سایت؛ بیش از ۱۰ سال تجربه در ساخت وب‌سایت‌ها و سامانه‌های اختصاصی در اهواز.';
 		} elseif ( $is_contact ) {
 			$meta_desc = 'تماس با استودیوی اهواز سایت در کیانپارس اهواز؛ دریافت مشاوره رایگان طراحی سایت اهواز، فروشگاه اینترنتی و سئو.';
+		} elseif ( is_post_type_archive( 'portfolio' ) ) {
+			$meta_desc = 'نمونه‌کارهای طراحی سایت، فروشگاه اینترنتی، کلینیک پزشکی و اپلیکیشن موبایل اجراشده توسط استودیو اهواز سایت برای کسب‌وکارهای اهواز و ایران.';
+		} elseif ( is_singular( 'portfolio' ) ) {
+			$pf_id      = get_queried_object_id();
+			$pf_title   = get_the_title( $pf_id );
+			$pf_excerpt = trim( wp_strip_all_tags( (string) get_post_field( 'post_excerpt', $pf_id ) ) );
+			if ( '' !== $pf_excerpt ) {
+				$meta_desc = wp_trim_words( $pf_excerpt, 24, '...' );
+			} else {
+				$meta_desc = sprintf( 'مشاهده جزئیات فنی، طراحی رابط کاربری و تصاویر پروژه «%s» اجراشده توسط استودیو اهواز سایت در اهواز.', $pf_title );
+			}
+		} elseif ( $is_blog ) {
+			$meta_desc = 'مقالات تخصصی طراحی سایت، سئو محلی، فروشگاه اینترنتی و گوگل مپ در اهواز؛ راهنماهای کاربردی و شفاف از تیم فنی اهواز سایت.';
 		}
 		?>
 		<meta name="description" content="<?php echo esc_attr( $meta_desc ); ?>">

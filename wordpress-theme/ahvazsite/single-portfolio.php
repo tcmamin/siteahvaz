@@ -147,22 +147,52 @@ while ( have_posts() ) :
 							>
 								درخواست مشاوره رایگان
 							</button>
+							<a
+								href="<?php echo esc_url( home_url( '/website-design-pricing/' ) ); ?>"
+								class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-5 text-[12.5px] font-bold text-white transition-colors hover:bg-white/20"
+							>
+								<span>مشاهده تعرفه‌های طراحی سایت</span>
+								<span aria-hidden="true">←</span>
+							</a>
 						</div>
 					</div>
 				</aside>
 			</div>
 
 			<?php
-			$related = new WP_Query(
+			$all_pf_ids = get_posts(
 				array(
 					'post_type'      => 'portfolio',
-					'posts_per_page' => 3,
-					'post__not_in'   => array( $post_id ),
+					'post_status'    => 'publish',
+					'posts_per_page' => 50,
 					'orderby'        => 'date',
 					'order'          => 'DESC',
+					'fields'         => 'ids',
 				)
 			);
-			if ( $related->have_posts() ) :
+			$picked_ids = array();
+			$total_pf   = count( $all_pf_ids );
+			if ( $total_pf > 1 ) {
+				$cur_idx = array_search( $post_id, $all_pf_ids, true );
+				$start   = ( false === $cur_idx ) ? 0 : ( $cur_idx + 1 );
+				for ( $step = 0; $step < $total_pf && count( $picked_ids ) < 3; $step++ ) {
+					$cand = $all_pf_ids[ ( $start + $step ) % $total_pf ];
+					if ( (int) $cand !== (int) $post_id ) {
+						$picked_ids[] = (int) $cand;
+					}
+				}
+			}
+			$related = ! empty( $picked_ids )
+				? new WP_Query(
+					array(
+						'post_type'      => 'portfolio',
+						'post__in'       => $picked_ids,
+						'orderby'        => 'post__in',
+						'posts_per_page' => 3,
+					)
+				)
+				: null;
+			if ( $related && $related->have_posts() ) :
 				?>
 				<div class="mt-16 border-t border-[#071933]/[0.08] pt-12">
 					<div class="flex items-center justify-between gap-4">

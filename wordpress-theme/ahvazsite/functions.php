@@ -151,6 +151,58 @@ function ahvazsite_optimize_frontend() {
 }
 add_action( 'init', 'ahvazsite_optimize_frontend' );
 
+/**
+ * Exclude posts/pages explicitly marked `noindex` (via landing metabox `_ahv_landing_noindex`
+ * or Rank Math `rank_math_robots`) from XML sitemaps so sitemaps never contradict robots directives.
+ */
+add_filter(
+	'rank_math/sitemap/entry',
+	function ( $url, $type, $object ) {
+		if ( 'post' === $type && is_object( $object ) && ! empty( $object->ID ) ) {
+			$pid = (int) $object->ID;
+			$tpl = get_page_template_slug( $pid );
+			if (
+				'1' === (string) get_post_meta( $pid, '_ahv_landing_noindex', true )
+				|| 'template-landing-web-design.php' === $tpl
+				|| 'web-design' === (string) ( $object->post_name ?? '' )
+			) {
+				return false;
+			}
+			$robots = get_post_meta( $pid, 'rank_math_robots', true );
+			if ( is_array( $robots ) && in_array( 'noindex', $robots, true ) ) {
+				return false;
+			}
+		}
+		return $url;
+	},
+	20,
+	3
+);
+
+add_action(
+	'init',
+	function () {
+		if ( 'yes' !== get_option( 'ahvazsite_sitemap_noindex_flush_v2' ) ) {
+			if ( class_exists( '\RankMath\Sitemap\Cache' ) && method_exists( '\RankMath\Sitemap\Cache', 'invalidate_storage' ) ) {
+				\RankMath\Sitemap\Cache::invalidate_storage();
+			}
+			update_option( 'ahvazsite_sitemap_noindex_flush_v2', 'yes' );
+		}
+		if ( 'yes' !== get_option( 'ahvazsite_home_h1_seo_v1' ) ) {
+			$saved = get_option( 'ahvazsite_options', array() );
+			if ( is_array( $saved ) ) {
+				$old_default = 'وب‌سایتی بسازید که از نگاه اول بفروشد و اعتماد بسازد.';
+				if ( empty( $saved['heroTitle'] ) || trim( (string) $saved['heroTitle'] ) === $old_default ) {
+					$saved['heroTitle'] = 'طراحی سایت در اهواز؛ وب‌سایتی که از نگاه اول اعتماد بسازد و بفروشد.';
+					update_option( 'ahvazsite_options', $saved );
+				}
+			}
+			update_option( 'ahvazsite_home_h1_seo_v1', 'yes' );
+		}
+	},
+	30
+);
+
 function ahvazsite_dequeue_bloat() {
 	if ( is_admin() ) {
 		return;
