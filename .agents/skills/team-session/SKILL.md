@@ -64,8 +64,9 @@ This workspace uses `scripts/team-session.ps1` + the WordPress REST lock & run-l
      ```powershell
      powershell -ExecutionPolicy Bypass -File scripts\team-session.ps1 -Action roadmap-update -DayId <id> -NextDayJsonFile updated-day.json
      ```
-- **Google Search Console Sitemap Routine**:
-  - Whenever a session publishes a new blog article, service/pricing page, or portfolio archive/sitemap, refresh the corresponding sitemap (`post-sitemap.xml`, `page-sitemap.xml`, and/or `sitemap_index.xml`) in Google Search Console (**Indexing → Sitemaps**, non-CAPTCHA only — never click CAPTCHA-gated Request Indexing). Include this check as a routine item whenever content or pages are added.
+- **Google Search Console Sitemap & Stability Routine**:
+  - Refresh a specific sitemap (`post-sitemap.xml`, `page-sitemap.xml`, or `portfolio-sitemap.xml`) in Google Search Console (**Indexing → Sitemaps**, non-CAPTCHA only — never click CAPTCHA-gated Request Indexing) **only when a new URL is published or a sitemap structure changes** (do not spam daily sitemap re-submissions on polish/audit days).
+  - Keep homepage (`/`), `<title>`, `<h1>`, and existing URL slugs stable so Google can settle rankings smoothly without resetting domain re-evaluation.
 - **Anti-Cannibalization Pre-Check (Mandatory Before Any New Article, Landing Page, or Roadmap Day +7)**:
   - Before writing a new article, building a new landing page, or appending a content-focused Day +7 to the roadmap, ALWAYS query live WP pages and posts (`/wp-json/wp/v2/pages` + `/wp-json/wp/v2/posts`) and verify the proposed primary keyword + search intent does NOT duplicate or compete with any existing URL.
   - Enforce **1 Search Intent = 1 Primary URL**: never have both a landing page and a blog article competing for the same keyword (e.g., `طراحی سایت دندانپزشکی در اهواز` or `طراحی سایت فروشگاهی در اهواز`). Supporting articles must target distinct long-tail/informational queries (e.g., Google Business Profile / checklists / mistakes / technical guides) and link cleanly to the primary pillar URL.

@@ -68,8 +68,66 @@ while ( have_posts() ) :
 				<div class="space-y-8 lg:col-span-8">
 					<?php if ( has_post_thumbnail() ) : ?>
 						<div class="overflow-hidden rounded-[24px] border border-[#071933]/[0.08] bg-white shadow-[0_18px_48px_rgba(7,25,51,0.06)]">
-							<?php the_post_thumbnail( 'full', array( 'class' => 'h-auto w-full object-cover', 'fetchpriority' => 'high', 'decoding' => 'async' ) ); ?>
+							<?php
+							the_post_thumbnail(
+								'large',
+								array(
+									'class'         => 'block h-auto w-full object-cover',
+									'sizes'         => '(max-width: 1024px) 100vw, 820px',
+									'fetchpriority' => 'high',
+									'decoding'      => 'async',
+								)
+							);
+							?>
 						</div>
+					<?php endif; ?>
+
+					<?php
+					$case_study = function_exists( 'ahvazsite_get_portfolio_case_study' ) ? ahvazsite_get_portfolio_case_study( $post_id ) : null;
+					if ( is_array( $case_study ) && ( ! empty( $case_study['challenge'] ) || ! empty( $case_study['solution'] ) || ! empty( $case_study['outcome'] ) ) ) :
+						?>
+						<section aria-label="بررسی فنی و کیس‌استادی پروژه" class="rounded-[24px] border border-[#071933]/[0.08] bg-white/95 p-6 shadow-[0_14px_40px_rgba(7,25,51,0.04)] sm:p-8">
+							<div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#071933]/[0.07] pb-4">
+								<div>
+									<span class="text-[11.5px] font-bold text-[#0066CC]">گزارش مهندسی اجرا</span>
+									<h2 class="mt-0.5 text-[18px] font-bold text-[#071933] sm:text-[20px]">چالش، راهکار فنی و دستاورد پروژه</h2>
+								</div>
+								<span class="rounded-full bg-[#F4F8FF] px-3 py-1 text-[11.5px] font-bold text-[#0B2D5C]">اجراشده در اهواز سایت</span>
+							</div>
+
+							<div class="mt-5 grid grid-cols-1 divide-y divide-[#071933]/[0.07] md:grid-cols-3 md:divide-x md:divide-x-reverse md:divide-y-0">
+								<?php if ( ! empty( $case_study['challenge'] ) ) : ?>
+									<div class="py-4 md:py-1 md:pl-5">
+										<div class="tabular-persian text-[11.5px] font-bold text-[#0066CC]">۰۱ · چالش پروژه</div>
+										<p class="mt-2 text-[13.5px] leading-[1.85] text-[#42526E]"><?php echo esc_html( $case_study['challenge'] ); ?></p>
+									</div>
+								<?php endif; ?>
+
+								<?php if ( ! empty( $case_study['solution'] ) ) : ?>
+									<div class="py-4 md:px-5 md:py-1">
+										<div class="tabular-persian text-[11.5px] font-bold text-[#0066CC]">۰۲ · راهکار فنی</div>
+										<p class="mt-2 text-[13.5px] leading-[1.85] text-[#42526E]"><?php echo esc_html( $case_study['solution'] ); ?></p>
+									</div>
+								<?php endif; ?>
+
+								<?php if ( ! empty( $case_study['outcome'] ) ) : ?>
+									<div class="py-4 md:py-1 md:pr-5">
+										<div class="tabular-persian text-[11.5px] font-bold text-[#146C3E]">۰۳ · دستاورد اجرایی</div>
+										<p class="mt-2 text-[13.5px] leading-[1.85] text-[#42526E]"><?php echo esc_html( $case_study['outcome'] ); ?></p>
+									</div>
+								<?php endif; ?>
+							</div>
+
+							<?php if ( ! empty( $case_study['guide_label'] ) && ! empty( $case_study['guide_url'] ) ) : ?>
+								<div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#071933]/[0.07] pt-4 text-[13px]">
+									<span class="text-[#42526E]">پروژه مشابهی در این حوزه دارید؟</span>
+									<a href="<?php echo esc_url( $case_study['guide_url'] ); ?>" class="inline-flex items-center gap-1.5 font-bold text-[#0066CC] hover:text-[#071933]">
+										<span><?php echo esc_html( $case_study['guide_label'] ); ?></span>
+										<span aria-hidden="true">←</span>
+									</a>
+								</div>
+							<?php endif; ?>
+						</section>
 					<?php endif; ?>
 
 					<?php if ( ! empty( $gallery_ids ) ) : ?>
