@@ -45,7 +45,7 @@ $client_logos = array(
 		<div class="relative mx-auto max-w-[1240px] px-4 sm:px-6">
 			<div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
 				<div class="lg:col-span-6">
-					<span class="inline-flex items-center gap-2 rounded-full border border-[#0071E3]/20 bg-white/90 px-4 py-1.5 text-[12px] font-bold text-[#0071E3] shadow-sm">
+					<span class="inline-flex items-center gap-2 rounded-full border border-[#0066CC]/20 bg-white/95 px-4 py-1.5 text-[12px] font-bold text-[#0066CC] shadow-sm">
 						<?php echo esc_html( $opts['heroBadge'] ); ?>
 					</span>
 
@@ -119,7 +119,7 @@ $client_logos = array(
 	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
 			<div>
-				<p class="text-[12px] font-bold text-[#0071E3]">خدمات اصلی اهواز سایت</p>
+				<p class="text-[12px] font-bold text-[#0066CC]">خدمات اصلی اهواز سایت</p>
 				<h2 class="mt-1.5 text-[18px] font-bold leading-snug text-[#071933] sm:text-[26px] lg:text-[32px]">
 					خدمت مورد نظرتان را انتخاب کنید
 				</h2>
@@ -156,7 +156,7 @@ $client_logos = array(
 						<h3 class="mt-5 text-[18px] font-bold text-[#071933]"><?php echo esc_html( $svc['shortTitle'] ); ?></h3>
 						<p class="mt-2 text-[13px] leading-[1.8] text-[#42526E]"><?php echo esc_html( $svc['description'] ); ?></p>
 					</div>
-					<span class="mt-5 inline-flex items-center gap-1.5 text-[12px] font-bold text-[#0071E3]">
+					<span class="mt-5 inline-flex items-center gap-1.5 text-[12px] font-bold text-[#0066CC]">
 						<span>محاسبه هزینه</span>
 						<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
 					</span>
@@ -171,7 +171,7 @@ $client_logos = array(
 		<div data-calc-card class="rounded-[22px] border border-[#071933]/[0.07] bg-white/92 px-3.5 py-5 shadow-[0_24px_60px_rgba(7,25,51,0.06)] backdrop-blur-md transition-shadow sm:rounded-[28px] sm:p-8 lg:p-10">
 			<div class="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:gap-10">
 				<div class="lg:col-span-7">
-					<p class="text-[12px] font-bold text-[#0071E3]">برآورد شفاف و فوری</p>
+					<p class="text-[12px] font-bold text-[#0066CC]">برآورد شفاف و فوری</p>
 					<h2 class="mt-1.5 text-[17px] font-bold leading-snug text-[#071933] sm:text-[26px] lg:text-[32px]">
 						محاسبه هزینه و زمان تحویل پروژه
 					</h2>
@@ -184,7 +184,7 @@ $client_logos = array(
 									type="button"
 									data-calc-service="<?php echo esc_attr( $svc['id'] ); ?>"
 									aria-pressed="<?php echo 0 === $idx ? 'true' : 'false'; ?>"
-									class="cursor-pointer rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all <?php echo 0 === $idx ? 'bg-[#0071E3] text-white shadow-sm' : 'bg-[#F4F8FF] text-[#071933] hover:bg-[#E5EFFD]'; ?>"
+									class="cursor-pointer rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all <?php echo 0 === $idx ? 'bg-[#0066CC] text-white shadow-sm' : 'bg-[#F4F8FF] text-[#071933] hover:bg-[#E5EFFD]'; ?>"
 								>
 									<?php echo esc_html( $svc['shortTitle'] ); ?>
 								</button>
@@ -197,15 +197,15 @@ $client_logos = array(
 						<div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
 							<button type="button" data-calc-tier="basic" aria-pressed="false" class="cursor-pointer rounded-xl bg-[#F4F8FF] px-4 py-3 text-right text-[13px] font-medium text-[#071933] hover:bg-[#E5EFFD]">
 								<div data-tier-title class="font-bold">پایه / شرکتی</div>
-								<div data-tier-desc class="mt-0.5 text-[11px] opacity-75">معرفی برند و خدمات</div>
+								<div data-tier-desc class="mt-0.5 text-[11px] text-[#42526E]">معرفی برند و خدمات</div>
 							</button>
-							<button type="button" data-calc-tier="pro" aria-pressed="true" class="cursor-pointer rounded-xl bg-[#0071E3] px-4 py-3 text-right text-[13px] font-medium text-white shadow-sm">
+							<button type="button" data-calc-tier="pro" aria-pressed="true" class="cursor-pointer rounded-xl bg-[#0066CC] px-4 py-3 text-right text-[13px] font-medium text-white shadow-sm">
 								<div data-tier-title class="font-bold">حرفه‌ای / فروشگاهی</div>
-								<div data-tier-desc class="mt-0.5 text-[11px] opacity-85">فروش آنلاین و امکانات کامل</div>
+								<div data-tier-desc class="mt-0.5 text-[11px] text-white/95">فروش آنلاین و امکانات کامل</div>
 							</button>
 							<button type="button" data-calc-tier="enterprise" aria-pressed="false" class="cursor-pointer rounded-xl bg-[#F4F8FF] px-4 py-3 text-right text-[13px] font-medium text-[#071933] hover:bg-[#E5EFFD]">
 								<div data-tier-title class="font-bold">اختصاصی / سازمانی</div>
-								<div data-tier-desc class="mt-0.5 text-[11px] opacity-75">معماری ویژه و یکپارچه‌سازی</div>
+								<div data-tier-desc class="mt-0.5 text-[11px] text-[#42526E]">معماری ویژه و یکپارچه‌سازی</div>
 							</button>
 						</div>
 					</div>
@@ -236,14 +236,14 @@ $client_logos = array(
 								<div class="lg:col-span-5">
 					<div class="flex h-full flex-col justify-between rounded-[20px] bg-gradient-to-br from-[#071933] via-[#0B2D5C] to-[#0071E3] p-5 text-white shadow-[0_20px_50px_rgba(0,113,227,0.22)] sm:rounded-[24px] sm:p-8">
 						<div>
-							<span class="inline-block rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#0071E3]">
+							<span class="inline-block rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#0066CC]">
 								برآورد لحظه‌ای
 							</span>
 							<div data-calc-summary-title class="mt-4 text-[18px] font-bold text-white">
 								طراحی سایت · حرفه‌ای / فروشگاهی
 							</div>
 							<div class="mt-6 border-t border-white/15 pt-5">
-								<div class="text-[12px] text-white/80">بازه سرمایه‌گذاری تخمینی</div>
+								<div class="text-[12px] text-white/90">بازه سرمایه‌گذاری تخمینی</div>
 								<div data-calc-price class="tabular-persian mt-2 text-[28px] font-bold text-white sm:text-[31px]">
 									۳۱.۵ تا ۳۸ میلیون تومان
 								</div>
@@ -282,7 +282,7 @@ $client_logos = array(
 <section id="clients" class="bg-transparent py-12 md:py-16">
 	<div class="mx-auto max-w-[1240px] px-2 sm:px-6">
 		<div data-reveal class="ahv-reveal text-center">
-			<p class="text-[12px] font-bold text-[#0071E3]">اعتماد برندها</p>
+			<p class="text-[12px] font-bold text-[#0066CC]">اعتماد برندها</p>
 			<h2 class="mt-1.5 text-[15px] font-bold leading-snug text-[#071933] sm:text-[24px]">
 				مفتخریم همراه دیجیتال این کسب‌وکارها بوده‌ایم
 			</h2>
@@ -334,7 +334,7 @@ if ( $latest_articles->have_posts() ) :
 		<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 			<div data-reveal class="ahv-reveal flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
 				<div>
-					<p class="text-[12px] font-bold text-[#0071E3]">مقالات و راهنمای تخصصی</p>
+					<p class="text-[12px] font-bold text-[#0066CC]">مقالات و راهنمای تخصصی</p>
 					<h2 class="mt-1.5 text-[18px] font-bold leading-snug text-[#071933] sm:text-[26px] lg:text-[32px]">
 						جدیدترین مقالات طراحی سایت و سئو
 					</h2>
@@ -376,7 +376,7 @@ if ( $latest_articles->have_posts() ) :
 					$read_mins = ahvazsite_reading_time();
 					?>
 					<article class="ahv-blog-carousel-item ahv-sheen-card group flex flex-col overflow-hidden rounded-[24px] border border-[#071933]/[0.07] bg-white/95 shadow-[0_14px_38px_rgba(7,25,51,0.05)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#0071E3]/30 hover:shadow-[0_22px_48px_rgba(0,113,227,0.1)]">
-						<a href="<?php the_permalink(); ?>" class="relative block aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#071933] via-[#0B2D5C] to-[#0071E3]">
+						<a href="<?php the_permalink(); ?>" aria-label="<?php echo esc_attr( get_the_title() ); ?>" class="relative block aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#071933] via-[#0B2D5C] to-[#0071E3]">
 							<?php if ( has_post_thumbnail() ) : ?>
 								<?php the_post_thumbnail( 'medium_large', array( 'class' => 'h-full w-full object-cover transition-transform duration-500 group-hover:scale-105', 'loading' => 'lazy', 'decoding' => 'async' ) ); ?>
 							<?php else : ?>
@@ -413,7 +413,7 @@ if ( $latest_articles->have_posts() ) :
 								<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>" class="tabular-persian text-[#42526E]">
 									<?php echo esc_html( ahvazsite_jalali_date() ); ?>
 								</time>
-								<a href="<?php the_permalink(); ?>" class="inline-flex items-center gap-1.5 font-bold text-[#0066CC] transition-transform group-hover:-translate-x-0.5">
+								<a href="<?php the_permalink(); ?>" aria-label="<?php echo esc_attr( 'مطالعه مقاله: ' . get_the_title() ); ?>" class="inline-flex items-center gap-1.5 font-bold text-[#0066CC] transition-transform group-hover:-translate-x-0.5">
 									<span>مطالعه مقاله</span>
 									<span aria-hidden="true">←</span>
 								</a>
@@ -436,7 +436,7 @@ if ( $latest_articles->have_posts() ) :
 
 			<div class="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center lg:gap-7">
 				<div class="w-full lg:max-w-2xl">
-					<span class="inline-block rounded-full bg-white px-3.5 py-1 text-[11px] font-bold text-[#0071E3]">
+					<span class="inline-block rounded-full bg-white px-3.5 py-1 text-[11px] font-bold text-[#0066CC]">
 						شروع همکاری سریع
 					</span>
 					<h2 class="mt-4 text-[17px] font-bold leading-[1.4] text-white sm:text-[26px] lg:text-[32px]">
@@ -465,7 +465,7 @@ if ( $latest_articles->have_posts() ) :
 			</div>
 		</div>
 
-		<div aria-label="تضمین‌های همکاری با اهواز سایت" class="mt-5 grid grid-cols-1 divide-y divide-[#071933]/[0.07] rounded-[20px] border border-[#071933]/[0.08] bg-white/95 shadow-[0_10px_30px_rgba(7,25,51,0.03)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:divide-x-reverse">
+		<div role="region" aria-label="تضمین‌های همکاری با اهواز سایت" class="mt-5 grid grid-cols-1 divide-y divide-[#071933]/[0.07] rounded-[20px] border border-[#071933]/[0.08] bg-white/95 shadow-[0_10px_30px_rgba(7,25,51,0.03)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:divide-x-reverse">
 			<div class="flex items-start gap-3 px-5 py-4">
 				<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[12px] font-bold text-[#0071E3]" aria-hidden="true">✓</span>
 				<div>
@@ -509,7 +509,7 @@ if ( $latest_articles->have_posts() ) :
 
 				<div id="faq" class="mt-16">
 			<div class="text-center">
-				<p class="text-[12px] font-bold text-[#0071E3]">پاسخ به پرسش‌های رایج</p>
+				<p class="text-[12px] font-bold text-[#0066CC]">پاسخ به پرسش‌های رایج</p>
 				<h2 class="mt-1.5 text-[18px] font-bold text-[#071933] sm:text-[26px] lg:text-[32px]">سوالات متداول</h2>
 			</div>
 
@@ -523,7 +523,7 @@ if ( $latest_articles->have_posts() ) :
 							class="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-4 text-right text-[14px] font-bold text-[#071933] sm:text-[15px]"
 						>
 							<span><?php echo esc_html( $faq['q'] ); ?></span>
-							<span data-faq-icon class="shrink-0 text-[18px] text-[#0071E3]"><?php echo 0 === $idx ? '−' : '+'; ?></span>
+							<span data-faq-icon class="shrink-0 text-[18px] text-[#0066CC]" aria-hidden="true"><?php echo 0 === $idx ? '−' : '+'; ?></span>
 						</button>
 						<div data-faq-body class="ahv-faq-panel <?php echo 0 === $idx ? 'is-open' : ''; ?>">
 							<div>
@@ -560,7 +560,7 @@ if ( $latest_articles->have_posts() ) :
 						type="button"
 						data-seo-toggle
 						aria-expanded="false"
-						class="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full bg-[#F4F8FF] px-5 text-[12px] font-bold text-[#0071E3] hover:bg-[#E5EFFD]"
+						class="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full bg-[#F4F8FF] px-5 text-[12px] font-bold text-[#0066CC] hover:bg-[#E5EFFD]"
 					>
 						<span data-seo-toggle-label>مطالعه ادامه مطلب</span>
 						<span data-seo-toggle-icon>⌄</span>

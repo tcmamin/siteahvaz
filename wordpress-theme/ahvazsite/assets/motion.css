@@ -19,28 +19,38 @@ button,
 .ahv-sheen-card,
 .ahv-btn-shimmer,
 .ahv-hero-tilt {
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1) !important;
 }
 
 a,
 button {
   transition-property: transform, translate, scale, box-shadow, border-color, background-color, color, opacity !important;
-  transition-duration: 0.38s !important;
+  transition-duration: 0.19s !important;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #0066CC;
+  outline-offset: 2px;
 }
 
 .ahv-magnetic {
   transition-duration: 0.16s !important;
-  transition-timing-function: ease-out !important;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1) !important;
 }
 
 .ahv-sheen-card {
   transition-property: transform, translate, scale, box-shadow, border-color, background-color, color, opacity !important;
-  transition-duration: 0.45s !important;
+  transition-duration: 0.24s !important;
 }
 
 .ahv-sheen-card span,
 .ahv-sheen-card svg {
-  transition: background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1), color 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), translate 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: background-color 0.2s cubic-bezier(0.23, 1, 0.32, 1), color 0.2s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.2s ease, transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), translate 0.2s cubic-bezier(0.23, 1, 0.32, 1) !important;
 }
 
 .ahv-scroll-progress {
@@ -95,8 +105,10 @@ button {
   pointer-events: none;
 }
 
-.ahv-sheen-card:hover::before {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .ahv-sheen-card:hover::before {
+    opacity: 1;
+  }
 }
 
 .ahv-btn-shimmer {
@@ -117,8 +129,10 @@ button {
   pointer-events: none;
 }
 
-.ahv-btn-shimmer:hover::after {
-  right: 125%;
+@media (hover: hover) and (pointer: fine) {
+  .ahv-btn-shimmer:hover::after {
+    right: 125%;
+  }
 }
 
 .ahv-reveal {
@@ -238,8 +252,10 @@ button {
 }
 
 button:active:not(:disabled),
-.ahv-btn-shimmer:active {
-  transform: scale(0.975);
+.ahv-btn-shimmer:active,
+a[href^="tel:"]:active {
+  transform: scale(0.97);
+  transition-duration: 0.12s !important;
 }
 
 @keyframes ahvPricePop {
@@ -489,8 +505,9 @@ h1, h2, h3, h4 {
 }
 
 .ahv-seo-prose a {
-  color: #0071E3;
+  color: #0066CC;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .ahv-seo-prose a[href^="tel:"],
@@ -617,7 +634,7 @@ h1, h2, h3, h4 {
   transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 .ahv-article-prose .ahv-inline-cta a.ahv-inline-cta-primary {
-  background: #0071E3;
+  background: #0066CC;
   color: #ffffff;
 }
 .ahv-article-prose .ahv-inline-cta a.ahv-inline-cta-primary:hover {
@@ -1586,10 +1603,10 @@ h1, h2, h3, h4 {
   color: #0071E3;
 }
 .ahv-lp-matcher-pill.is-active {
-  background: #0071E3;
-  border-color: #0071E3;
+  background: #0066CC;
+  border-color: #0066CC;
   color: #ffffff;
-  box-shadow: 0 8px 20px rgba(0, 113, 227, 0.24);
+  box-shadow: 0 8px 20px rgba(0, 102, 204, 0.24);
 }
 .ahv-lp-matcher-result {
   margin-top: 14px;
@@ -1714,10 +1731,10 @@ h1, h2, h3, h4 {
 }
 
 .navigation.pagination .page-numbers.current {
-  background: #0071E3;
-  border-color: #0071E3;
+  background: #0066CC;
+  border-color: #0066CC;
   color: #ffffff;
-  box-shadow: 0 8px 20px rgba(0, 113, 227, 0.24);
+  box-shadow: 0 8px 20px rgba(0, 102, 204, 0.24);
 }
 
 .ahv-cta-pattern {
@@ -1777,10 +1794,10 @@ h1, h2, h3, h4 {
 }
 
 .ahv-pr-tab.is-active {
-  background: #0071E3;
+  background: #0066CC;
   color: #ffffff;
-  border-color: #0071E3;
-  box-shadow: 0 10px 24px rgba(0, 113, 227, 0.26);
+  border-color: #0066CC;
+  box-shadow: 0 10px 24px rgba(0, 102, 204, 0.26);
 }
 
 .ahv-pr-panel.is-active {
@@ -1791,8 +1808,10 @@ h1, h2, h3, h4 {
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s ease, border-color 0.25s ease;
 }
 
-.ahv-pr-card-lift:hover {
-  transform: translateY(-5px);
+@media (hover: hover) and (pointer: fine) {
+  .ahv-pr-card-lift:hover {
+    transform: translateY(-5px);
+  }
 }
 
 .ahv-pr-vs-row {

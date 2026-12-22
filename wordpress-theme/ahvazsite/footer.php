@@ -21,19 +21,19 @@ $services = ahvazsite_get_services();
 							استودیوی طراحی وب‌سایت، اپلیکیشن و سئو در اهواز با بیش از ۱۰ سال سابقه فعالیت کنار کسب‌وکارهای پیشرو.
 						</p>
 						<p class="mt-3 text-[13px] leading-[1.8] text-[#42526E]"><?php echo esc_html( $contact['address'] ); ?></p>
-						<p class="mt-1 text-[12px] text-[#6E6E73]"><?php echo esc_html( $contact['workingHours'] ); ?></p>
+						<p class="mt-1 text-[12px] text-[#42526E]"><?php echo esc_html( $contact['workingHours'] ); ?></p>
 					</div>
 					<div>
-						<div class="text-[12px] font-bold text-[#0071E3]">دسترسی سریع</div>
+						<div class="text-[12px] font-bold text-[#0066CC]">دسترسی سریع</div>
 						<div class="mt-4 grid grid-cols-2 gap-2.5 text-[13px] font-medium text-[#42526E]">
-							<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="hover:text-[#0071E3]">طراحی سایت اهواز</a>
-							<a href="<?php echo esc_url( home_url( '/website-design-pricing/' ) ); ?>" class="hover:text-[#0071E3]">تعرفه طراحی سایت</a>
-							<a href="<?php echo esc_url( home_url( '/portfolio/' ) ); ?>" class="hover:text-[#0071E3]">نمونه‌کارها</a>
-							<a href="<?php echo esc_url( ahvazsite_posts_url() ); ?>" class="hover:text-[#0071E3]">مقالات و راهنما</a>
-							<a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>" class="hover:text-[#0071E3]">محاسبه‌گر هزینه</a>
-							<a href="<?php echo esc_url( home_url( '/#services' ) ); ?>" class="hover:text-[#0071E3]">خدمات</a>
-							<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>" class="hover:text-[#0071E3]">درباره ما</a>
-							<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>" class="hover:text-[#0071E3]">تماس با ما</a>
+							<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="hover:text-[#0066CC]">طراحی سایت اهواز</a>
+							<a href="<?php echo esc_url( home_url( '/website-design-pricing/' ) ); ?>" class="hover:text-[#0066CC]">تعرفه طراحی سایت</a>
+							<a href="<?php echo esc_url( home_url( '/portfolio/' ) ); ?>" class="hover:text-[#0066CC]">نمونه‌کارها</a>
+							<a href="<?php echo esc_url( ahvazsite_posts_url() ); ?>" class="hover:text-[#0066CC]">مقالات و راهنما</a>
+							<a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>" class="hover:text-[#0066CC]">محاسبه‌گر هزینه</a>
+							<a href="<?php echo esc_url( home_url( '/#services' ) ); ?>" class="hover:text-[#0066CC]">خدمات</a>
+							<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>" class="hover:text-[#0066CC]">درباره ما</a>
+							<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>" class="hover:text-[#0066CC]">تماس با ما</a>
 						</div>
 					</div>
 				</div>
@@ -43,7 +43,7 @@ $services = ahvazsite_get_services();
 				<div>
 					<span class="inline-block rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium">ارتباط مستقیم</span>
 					<a href="<?php echo esc_attr( $contact['phoneHref'] ); ?>" dir="ltr" class="mt-4 block text-right text-[26px] font-bold tracking-tight text-white hover:text-[#93C5FD]"><?php echo esc_html( $contact['phoneDisplay'] ); ?></a>
-					<a href="mailto:<?php echo esc_attr( $contact['email'] ); ?>" dir="ltr" class="mt-1 block text-right text-[14px] text-white/80 hover:text-white"><?php echo esc_html( $contact['email'] ); ?></a>
+					<a href="mailto:<?php echo esc_attr( $contact['email'] ); ?>" dir="ltr" class="mt-1 block text-right text-[14px] text-white/90 hover:text-white"><?php echo esc_html( $contact['email'] ); ?></a>
 				</div>
 				<div class="mt-6 flex flex-wrap items-center gap-2.5">
 					<button type="button" data-open-consult class="ahv-btn-shimmer min-h-[44px] cursor-pointer rounded-full bg-white px-5 text-[13px] font-bold text-[#071933] hover:bg-[#F0F6FF]">درخواست مشاوره</button>
@@ -52,7 +52,7 @@ $services = ahvazsite_get_services();
 			</div>
 		</div>
 
-		<div class="mt-4 flex flex-col items-center justify-between gap-2 rounded-2xl border border-[#071933]/[0.07] bg-white/80 px-6 py-3.5 text-[12px] text-[#6E6E73] backdrop-blur-sm sm:flex-row">
+		<div class="mt-4 flex flex-col items-center justify-between gap-2 rounded-2xl border border-[#071933]/[0.07] bg-white/85 px-6 py-3.5 text-[12px] text-[#42526E] backdrop-blur-sm sm:flex-row">
 			<span>© ۱۴۰۴ استودیوی طراحی و مهندسی دیجیتال اهواز سایت</span>
 			<span dir="ltr">AHVAZSITE · 10+ YEARS</span>
 		</div>
@@ -63,7 +63,7 @@ $services = ahvazsite_get_services();
 	<div dir="rtl" data-fastcall-menu class="ahv-pop-menu absolute bottom-full left-0 mb-3 hidden w-64 rounded-2xl border border-[#071933]/10 bg-white/95 p-3 text-[#071933] shadow-[0_20px_50px_rgba(7,25,51,0.18)] backdrop-blur-xl">
 		<div class="mb-2 flex items-center justify-between border-b border-[#071933]/[0.07] pb-2 text-[11px]">
 			<span class="font-bold text-[#071933]">ارتباط فوری</span>
-			<span data-studio-status class="font-medium text-[#0071E3]">آماده پاسخگویی</span>
+			<span data-studio-status class="font-medium text-[#0066CC]">آماده پاسخگویی</span>
 		</div>
 		<div class="space-y-1.5 text-[12px]">
 			<a href="<?php echo esc_attr( $contact['phoneHref'] ); ?>" class="flex items-center justify-between rounded-xl bg-[#F4F8FF] px-3 py-2 font-bold text-[#071933] hover:bg-[#E5EFFD]">

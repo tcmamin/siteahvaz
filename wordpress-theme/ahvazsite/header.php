@@ -124,7 +124,7 @@ if ( empty( $nav_items ) ) {
 	<div class="relative flex h-14 w-full items-center justify-between gap-2 rounded-full border border-black/[0.06] bg-white/75 px-2 shadow-[0_10px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:h-[62px] sm:gap-6 sm:px-6 md:gap-8">
 		<a
 			href="<?php echo esc_url( home_url( '/' ) ); ?>"
-			class="absolute left-1/2 -translate-x-1/2 inline-flex shrink-0 items-center transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0071E3] md:static md:order-1 md:translate-x-0 md:border-l md:border-black/[0.08] md:pl-7"
+			class="absolute left-1/2 -translate-x-1/2 inline-flex shrink-0 items-center transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC] md:static md:order-1 md:translate-x-0 md:border-l md:border-black/[0.08] md:pl-7"
 		>
 			<img
 				src="<?php echo ahvazsite_img( 'logo.png' ); ?>"
@@ -141,7 +141,7 @@ if ( empty( $nav_items ) ) {
 				<a
 					href="<?php echo esc_url( $item['url'] ); ?>"
 					<?php echo $item['active'] ? 'aria-current="page"' : ''; ?>
-					class="shrink-0 whitespace-nowrap text-[13px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0071E3] <?php echo $item['active'] ? 'font-bold text-[#0071E3]' : 'text-[#1D1D1F]/80 hover:text-[#0071E3]'; ?>"
+					class="shrink-0 whitespace-nowrap text-[13px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC] <?php echo $item['active'] ? 'font-bold text-[#0066CC]' : 'text-[#1D1D1F]/90 hover:text-[#0066CC]'; ?>"
 				>
 					<?php echo esc_html( $item['label'] ); ?>
 				</a>
@@ -187,7 +187,7 @@ if ( empty( $nav_items ) ) {
 			data-mobile-menu-toggle
 			aria-label="باز کردن منو"
 			aria-expanded="false"
-			class="order-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#1D1D1F] transition-colors duration-200 hover:bg-black/[0.06] sm:h-10 sm:w-10 md:hidden"
+			class="order-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#1D1D1F] transition-colors duration-200 hover:bg-black/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066CC] sm:h-10 sm:w-10 md:hidden"
 		>
 			<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<line x1="4" y1="6" x2="20" y2="6" />
@@ -203,7 +203,7 @@ if ( empty( $nav_items ) ) {
 				<a
 					href="<?php echo esc_url( $item['url'] ); ?>"
 					<?php echo $item['active'] ? 'aria-current="page"' : ''; ?>
-					class="flex min-h-[44px] items-center rounded-2xl px-4 text-[15px] font-medium transition-colors hover:bg-[#F5F5F7] <?php echo $item['active'] ? 'bg-[#F5F5F7] font-bold text-[#0071E3]' : 'text-[#1D1D1F]'; ?>"
+					class="flex min-h-[44px] items-center rounded-2xl px-4 text-[15px] font-medium transition-colors hover:bg-[#F5F5F7] <?php echo $item['active'] ? 'bg-[#F5F5F7] font-bold text-[#0066CC]' : 'text-[#1D1D1F]'; ?>"
 				>
 					<?php echo esc_html( $item['label'] ); ?>
 				</a>

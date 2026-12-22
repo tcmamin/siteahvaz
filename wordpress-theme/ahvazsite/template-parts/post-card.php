@@ -8,7 +8,7 @@ $cat_name  = ! empty( $cats ) ? $cats[0]->name : 'مقالات تخصصی';
 $read_mins = ahvazsite_reading_time();
 ?>
 <article <?php post_class( 'ahv-reveal ahv-sheen-card group flex flex-col overflow-hidden rounded-[24px] border border-[#071933]/[0.07] bg-white/95 shadow-[0_14px_40px_rgba(7,25,51,0.05)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#0071E3]/30 hover:shadow-[0_22px_50px_rgba(0,113,227,0.1)]' ); ?> data-reveal>
-	<a href="<?php the_permalink(); ?>" class="relative block aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#071933] via-[#0B2D5C] to-[#0071E3]">
+	<a href="<?php the_permalink(); ?>" aria-label="<?php echo esc_attr( get_the_title() ); ?>" class="relative block aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#071933] via-[#0B2D5C] to-[#0071E3]">
 		<?php if ( has_post_thumbnail() ) : ?>
 			<?php the_post_thumbnail( 'medium_large', array( 'class' => 'h-full w-full object-cover transition-transform duration-500 group-hover:scale-105', 'loading' => 'lazy', 'decoding' => 'async' ) ); ?>
 		<?php else : ?>
@@ -45,7 +45,7 @@ $read_mins = ahvazsite_reading_time();
 			<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>" class="tabular-persian text-[#42526E]">
 				<?php echo esc_html( ahvazsite_jalali_date() ); ?>
 			</time>
-			<a href="<?php the_permalink(); ?>" class="inline-flex items-center gap-1.5 font-bold text-[#0066CC] transition-transform group-hover:-translate-x-0.5">
+			<a href="<?php the_permalink(); ?>" aria-label="<?php echo esc_attr( 'مطالعه مقاله: ' . get_the_title() ); ?>" class="inline-flex items-center gap-1.5 font-bold text-[#0066CC] transition-transform group-hover:-translate-x-0.5">
 				<span>مطالعه مقاله</span>
 				<span aria-hidden="true">←</span>
 			</a>

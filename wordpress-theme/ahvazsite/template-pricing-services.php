@@ -198,9 +198,9 @@ $process_steps = array(
 	<div class="relative z-10 mx-auto max-w-[1240px] px-4 text-center sm:px-6">
 		<div data-reveal class="ahv-reveal">
 			<nav aria-label="مسیر صفحه" class="inline-flex items-center gap-2 rounded-full border border-[#071933]/10 bg-white/85 px-3.5 py-1 text-[12px] text-[#42526E]">
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="transition-colors hover:text-[#0071E3]">صفحه اصلی</a>
+				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="transition-colors hover:text-[#0066CC]">صفحه اصلی</a>
 				<span aria-hidden="true">/</span>
-				<span class="font-bold text-[#0071E3]" aria-current="page">تعرفه طراحی سایت</span>
+				<span class="font-bold text-[#0066CC]" aria-current="page">تعرفه طراحی سایت</span>
 			</nav>
 
 			<h1 class="mt-4 text-[26px] font-bold leading-[1.35] tracking-tight text-[#071933] sm:text-[40px]">
@@ -214,7 +214,7 @@ $process_steps = array(
 			<div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
 				<a
 					href="#pricing-plans"
-					class="ahv-btn-shimmer ahv-magnetic inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#0071E3] px-7 text-[13.5px] font-bold text-white shadow-[0_12px_28px_rgba(0,113,227,0.28)] transition-colors hover:bg-[#071933]"
+					class="ahv-btn-shimmer ahv-magnetic inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#0066CC] px-7 text-[13.5px] font-bold text-white shadow-[0_12px_28px_rgba(0,102,204,0.28)] transition-colors hover:bg-[#071933]"
 				>
 					مشاهده تعرفه‌ها ↓
 				</a>
@@ -230,7 +230,7 @@ $process_steps = array(
 
 		<div data-reveal data-reveal-delay="120" class="ahv-reveal mx-auto mt-8 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4">
 			<div class="rounded-2xl border border-[#071933]/[0.07] bg-white/85 px-4 py-3.5 shadow-xs backdrop-blur-sm">
-				<div class="tabular-persian text-[20px] font-extrabold text-[#0071E3]">+۲۵۰</div>
+				<div class="tabular-persian text-[20px] font-extrabold text-[#0066CC]">+۲۵۰</div>
 				<div class="mt-0.5 text-[12px] font-medium text-[#42526E]">پروژه تحویل‌شده</div>
 			</div>
 			<div class="rounded-2xl border border-[#071933]/[0.07] bg-white/85 px-4 py-3.5 shadow-xs backdrop-blur-sm">
@@ -238,7 +238,7 @@ $process_steps = array(
 				<div class="mt-0.5 text-[12px] font-medium text-[#42526E]">سابقه مستقر در اهواز</div>
 			</div>
 			<div class="rounded-2xl border border-[#071933]/[0.07] bg-white/85 px-4 py-3.5 shadow-xs backdrop-blur-sm">
-				<div class="tabular-persian text-[20px] font-extrabold text-[#0071E3]">&lt; ۱ ثانیه</div>
+				<div class="tabular-persian text-[20px] font-extrabold text-[#0066CC]">&lt; ۱ ثانیه</div>
 				<div class="mt-0.5 text-[12px] font-medium text-[#42526E]">سرعت لود استاندارد</div>
 			</div>
 			<div class="rounded-2xl border border-[#071933]/[0.07] bg-white/85 px-4 py-3.5 shadow-xs backdrop-blur-sm">
@@ -255,14 +255,14 @@ $process_steps = array(
 	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<div data-reveal class="ahv-reveal flex flex-wrap items-end justify-between gap-3">
 			<div>
-				<p class="text-[12px] font-bold text-[#0071E3]">کیفیت اجرا قبل از قیمت</p>
+				<p class="text-[12px] font-bold text-[#0066CC]">کیفیت اجرا قبل از قیمت</p>
 				<h2 class="mt-1 text-[20px] font-bold text-[#071933] sm:text-[26px]">
 					بخشی از نمونه‌کارهای واقعی اهواز سایت
 				</h2>
 			</div>
 			<a
 				href="<?php echo esc_url( get_post_type_archive_link( 'portfolio' ) ?: home_url( '/portfolio/' ) ); ?>"
-				class="inline-flex items-center gap-1.5 rounded-full bg-[#EBF3FE] px-4 py-2 text-[12.5px] font-bold text-[#0071E3] transition-colors hover:bg-[#0071E3] hover:text-white"
+				class="inline-flex items-center gap-1.5 rounded-full bg-[#EBF3FE] px-4 py-2 text-[12.5px] font-bold text-[#0066CC] transition-colors hover:bg-[#0066CC] hover:text-white"
 			>
 				<span>مشاهده همه نمونه‌کارها</span>
 				<span aria-hidden="true">←</span>
@@ -277,23 +277,23 @@ $process_steps = array(
 				$cat_name = ( ! empty( $p_cats ) && ! is_wp_error( $p_cats ) ) ? $p_cats[0]->name : '';
 				?>
 				<article data-reveal data-reveal-delay="<?php echo esc_attr( (string) ( $pf_idx * 90 ) ); ?>" class="ahv-reveal ahv-pr-card-lift group flex flex-col overflow-hidden rounded-[22px] border border-[#071933]/[0.08] bg-white/95 shadow-[0_12px_34px_rgba(7,25,51,0.04)] hover:border-[#0071E3]/35 hover:shadow-[0_20px_48px_rgba(0,113,227,0.10)]">
-					<a href="<?php the_permalink(); ?>" class="relative block aspect-[16/10] overflow-hidden bg-[#F4F8FF]">
+					<a href="<?php the_permalink(); ?>" aria-label="<?php echo esc_attr( get_the_title() ); ?>" class="relative block aspect-[16/10] overflow-hidden bg-[#F4F8FF]">
 						<?php if ( has_post_thumbnail() ) : ?>
 							<?php the_post_thumbnail( 'medium_large', array( 'class' => 'h-full w-full object-cover transition-transform duration-500 group-hover:scale-105', 'loading' => 'lazy', 'decoding' => 'async' ) ); ?>
 						<?php else : ?>
-							<div class="flex h-full w-full items-center justify-center text-[12.5px] text-[#6E6E73]">نمونه‌کار اهواز سایت</div>
+							<div class="flex h-full w-full items-center justify-center text-[12.5px] text-[#42526E]">نمونه‌کار اهواز سایت</div>
 						<?php endif; ?>
 						<?php if ( $cat_name ) : ?>
-							<span class="pointer-events-none absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[#0071E3] backdrop-blur-sm">
+							<span class="pointer-events-none absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#0066CC] backdrop-blur-sm">
 								<?php echo esc_html( $cat_name ); ?>
 							</span>
 						<?php endif; ?>
 					</a>
 					<div class="flex flex-1 items-center justify-between gap-3 px-4 py-3.5">
-						<h3 class="line-clamp-1 text-[14px] font-bold text-[#071933] transition-colors group-hover:text-[#0071E3]">
+						<h3 class="line-clamp-1 text-[14px] font-bold text-[#071933] transition-colors group-hover:text-[#0066CC]">
 							<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
 						</h3>
-						<a href="<?php the_permalink(); ?>" aria-label="مشاهده <?php the_title_attribute(); ?>" class="shrink-0 text-[12.5px] font-bold text-[#0071E3]">
+						<a href="<?php the_permalink(); ?>" aria-label="مشاهده <?php the_title_attribute(); ?>" class="shrink-0 text-[12.5px] font-bold text-[#0066CC]">
 							مشاهده ←
 						</a>
 					</div>
@@ -405,7 +405,7 @@ $process_steps = array(
 <section id="pricing-site-types" class="bg-transparent py-8 md:py-12">
 	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<div data-reveal class="ahv-reveal text-center">
-			<p class="text-[12px] font-bold text-[#0071E3]">انتخاب هوشمند بر اساس مدل کسب‌وکار</p>
+			<p class="text-[12px] font-bold text-[#0066CC]">انتخاب هوشمند بر اساس مدل کسب‌وکار</p>
 			<h2 class="mt-1 text-[22px] font-bold text-[#071933] sm:text-[28px]">
 				کدام نوع وب‌سایت برای شما سودآورتر است؟
 			</h2>
@@ -439,7 +439,7 @@ $process_steps = array(
 						<div class="grid grid-cols-1 items-center gap-7 lg:grid-cols-12">
 							<div class="lg:col-span-6">
 								<div class="flex flex-wrap items-center gap-2">
-									<span class="rounded-full bg-[#EBF3FE] px-3 py-1 text-[11.5px] font-bold text-[#0071E3]">
+									<span class="rounded-full bg-[#EBF3FE] px-3 py-1 text-[11.5px] font-bold text-[#0066CC]">
 										<?php echo esc_html( $stype['plan_badge'] ); ?>
 									</span>
 									<span class="rounded-full bg-[#F4F8FF] px-3 py-1 text-[11.5px] font-medium text-[#42526E]">
@@ -458,17 +458,17 @@ $process_steps = array(
 								<ul class="mt-5 space-y-2.5 text-[13px] text-[#1D1D1F]">
 									<?php foreach ( $stype['features'] as $f ) : ?>
 										<li class="flex items-start gap-2.5">
-											<span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[11px] font-bold text-[#0071E3]">✓</span>
+											<span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[11px] font-bold text-[#0066CC]" aria-hidden="true">✓</span>
 											<span><?php echo esc_html( $f ); ?></span>
 										</li>
 									<?php endforeach; ?>
 								</ul>
 
 								<div class="mt-6 flex flex-wrap items-center gap-2.5">
-									<a href="#pricing-plans" class="inline-flex min-h-[42px] items-center rounded-full bg-[#0071E3] px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#071933]">
+									<a href="#pricing-plans" class="inline-flex min-h-[42px] items-center rounded-full bg-[#0066CC] px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#071933]">
 										مشاهده تعرفه این مدل ↓
 									</a>
-									<a href="<?php echo esc_url( $stype['sample']['url'] ); ?>" class="inline-flex min-h-[42px] items-center rounded-full border border-[#071933]/12 bg-white px-4 text-[12.5px] font-bold text-[#071933] transition-colors hover:border-[#0071E3] hover:text-[#0071E3]">
+									<a href="<?php echo esc_url( $stype['sample']['url'] ); ?>" class="inline-flex min-h-[42px] items-center rounded-full border border-[#071933]/12 bg-white px-4 text-[12.5px] font-bold text-[#071933] transition-colors hover:border-[#0066CC] hover:text-[#0066CC]">
 										مشاهده نمونه‌کار مشابه ↖
 									</a>
 								</div>
@@ -489,7 +489,7 @@ $process_steps = array(
 									</div>
 									<div class="flex items-center justify-between gap-3 bg-white px-4 py-3 text-[12.5px]">
 										<span class="font-bold text-[#071933]">نمونه‌کار واقعی: <?php echo esc_html( $stype['sample']['title'] ); ?></span>
-										<span class="shrink-0 font-bold text-[#0071E3]">مشاهده ←</span>
+										<span class="shrink-0 font-bold text-[#0066CC]">مشاهده ←</span>
 									</div>
 								</a>
 							</div>
@@ -505,7 +505,7 @@ $process_steps = array(
 <section id="pricing-plans" class="scroll-mt-24 bg-transparent py-8 md:py-12">
 	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<div data-reveal class="ahv-reveal text-center">
-			<p class="text-[12px] font-bold text-[#0071E3]">پرداخت ۳ مرحله‌ای · قرارداد مکتوب</p>
+			<p class="text-[12px] font-bold text-[#0066CC]">پرداخت ۳ مرحله‌ای · قرارداد مکتوب</p>
 			<h2 class="mt-1 text-[22px] font-bold text-[#071933] sm:text-[30px]">
 				پکیج‌ها و تعرفه طراحی سایت اهواز سایت
 			</h2>
@@ -521,7 +521,7 @@ $process_steps = array(
 								<?php echo esc_html( $plan['name'] ); ?>
 							</h3>
 							<?php if ( $featured ) : ?>
-								<span class="shrink-0 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#0071E3]">پیشنهاد اهواز سایت</span>
+								<span class="shrink-0 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#0066CC]">پیشنهاد اهواز سایت</span>
 							<?php endif; ?>
 						</div>
 						<p class="mt-1 text-[13px] <?php echo $featured ? 'text-white/80' : 'text-[#42526E]'; ?>">
@@ -555,7 +555,7 @@ $process_steps = array(
 			<span class="text-[13.5px] font-medium text-[#42526E]">
 				امکانات خاصی مد نظرتان است؟ هزینه و زمان دقیق پروژه را آنلاین محاسبه کنید.
 			</span>
-			<a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>" class="inline-flex min-h-[40px] shrink-0 items-center rounded-full bg-[#EBF3FE] px-5 text-[13px] font-bold text-[#0071E3] transition-colors hover:bg-[#0071E3] hover:text-white">
+			<a href="<?php echo esc_url( home_url( '/#calculator' ) ); ?>" class="inline-flex min-h-[40px] shrink-0 items-center rounded-full bg-[#EBF3FE] px-5 text-[13px] font-bold text-[#0066CC] transition-colors hover:bg-[#0066CC] hover:text-white">
 				محاسبه‌گر آنلاین هزینه ←
 			</a>
 		</div>
@@ -568,7 +568,7 @@ $process_steps = array(
 		<div data-reveal class="ahv-reveal rounded-[28px] border border-[#071933]/[0.08] bg-white/95 p-5 shadow-[0_18px_50px_rgba(7,25,51,0.05)] sm:p-9">
 			<div class="flex flex-col justify-between gap-3 md:flex-row md:items-end">
 				<div>
-					<p class="text-[12px] font-bold text-[#0071E3]">چرا اهواز سایت؟</p>
+					<p class="text-[12px] font-bold text-[#0066CC]">چرا اهواز سایت؟</p>
 					<h2 class="mt-1 text-[21px] font-bold text-[#071933] sm:text-[28px]">
 						مقایسه طراحی مهندسی اهواز سایت با سفارش‌های ارزان بازار
 					</h2>
@@ -581,11 +581,11 @@ $process_steps = array(
 			<div class="mt-7 overflow-hidden rounded-2xl border border-[#071933]/[0.08]">
 				<div class="hidden grid-cols-12 border-b border-[#071933]/[0.08] bg-[#F4F8FF] text-[13px] font-bold md:grid">
 					<div class="col-span-3 px-5 py-3.5 text-[#42526E]">معیار بررسی</div>
-					<div class="col-span-5 flex items-center gap-2 bg-[#0071E3]/[0.08] px-5 py-3.5 text-[#0071E3]">
-						<span class="h-2.5 w-2.5 rounded-full bg-[#0071E3]"></span>
+					<div class="col-span-5 flex items-center gap-2 bg-[#0066CC]/[0.08] px-5 py-3.5 text-[#0066CC]">
+						<span class="h-2.5 w-2.5 rounded-full bg-[#0066CC]"></span>
 						<span>استاندارد اهواز سایت (۱۰+ سال تجربه)</span>
 					</div>
-					<div class="col-span-4 flex items-center gap-2 px-5 py-3.5 text-[#6E6E73]">
+					<div class="col-span-4 flex items-center gap-2 px-5 py-3.5 text-[#42526E]">
 						<span class="h-2.5 w-2.5 rounded-full bg-[#9CA3AF]"></span>
 						<span>قالب‌های آماده و سفارش‌های غیرتخصصی</span>
 					</div>
@@ -601,7 +601,7 @@ $process_steps = array(
 								<span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#16A34A]/15 text-[11px] font-bold text-[#15803D]">✓</span>
 								<span><?php echo esc_html( $vrow['us'] ); ?></span>
 							</div>
-							<div class="flex items-start gap-2.5 rounded-xl bg-[#F9FAFB] p-3 text-[13px] leading-[1.75] text-[#6E6E73] md:col-span-4 md:rounded-none md:bg-transparent md:px-5 md:py-4">
+							<div class="flex items-start gap-2.5 rounded-xl bg-[#F9FAFB] p-3 text-[13px] leading-[1.75] text-[#42526E] md:col-span-4 md:rounded-none md:bg-transparent md:px-5 md:py-4">
 								<span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DC2626]/10 text-[11px] font-bold text-[#DC2626]">✕</span>
 								<span><?php echo esc_html( $vrow['them'] ); ?></span>
 							</div>
@@ -617,7 +617,7 @@ $process_steps = array(
 <section id="pricing-process" class="bg-transparent py-8 md:py-12">
 	<div class="mx-auto max-w-[1240px] px-4 sm:px-6">
 		<div data-reveal class="ahv-reveal text-center">
-			<p class="text-[12px] font-bold text-[#0071E3]">روند شفاف از روز اول تا تحویل</p>
+			<p class="text-[12px] font-bold text-[#0066CC]">روند شفاف از روز اول تا تحویل</p>
 			<h2 class="mt-1 text-[21px] font-bold text-[#071933] sm:text-[28px]">
 				مسیر اجرای پروژه و پرداخت مرحله‌ای
 			</h2>
@@ -628,10 +628,10 @@ $process_steps = array(
 				<div data-reveal data-reveal-delay="<?php echo esc_attr( (string) ( $s_idx * 90 ) ); ?>" class="ahv-reveal ahv-pr-card-lift flex flex-col justify-between rounded-[22px] border border-[#071933]/[0.08] bg-white/95 p-5 shadow-xs hover:border-[#0071E3]/35">
 					<div>
 						<div class="flex items-center justify-between gap-2">
-							<span class="tabular-persian inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#0071E3] text-[14px] font-extrabold text-white shadow-sm">
+							<span class="tabular-persian inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#0066CC] text-[14px] font-extrabold text-white shadow-sm">
 								<?php echo esc_html( $step['num'] ); ?>
 							</span>
-							<span class="rounded-full bg-[#EBF3FE] px-2.5 py-1 text-[11px] font-bold text-[#0071E3]">
+							<span class="rounded-full bg-[#EBF3FE] px-2.5 py-1 text-[11px] font-bold text-[#0066CC]">
 								<?php echo esc_html( $step['milestone'] ); ?>
 							</span>
 						</div>
@@ -652,7 +652,7 @@ $process_steps = array(
 <section id="pricing-faq" class="bg-transparent py-8 md:py-10">
 	<div class="mx-auto max-w-[820px] px-4 sm:px-6">
 		<div data-reveal class="ahv-reveal text-center">
-			<p class="text-[12px] font-bold text-[#0071E3]">پاسخ شفاف پیش از شروع قرارداد</p>
+			<p class="text-[12px] font-bold text-[#0066CC]">پاسخ شفاف پیش از شروع قرارداد</p>
 			<h2 class="mt-1 text-[20px] font-bold text-[#071933] sm:text-[26px]">
 				سوالات متداول هزینه طراحی سایت
 			</h2>
@@ -668,7 +668,7 @@ $process_steps = array(
 						class="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-right text-[14px] font-bold text-[#071933] sm:px-6 sm:text-[14.5px]"
 					>
 						<span><?php echo esc_html( $faq['q'] ); ?></span>
-						<span data-faq-icon class="shrink-0 text-[18px] text-[#0071E3]"><?php echo 0 === $idx ? '−' : '+'; ?></span>
+						<span data-faq-icon class="shrink-0 text-[18px] text-[#0066CC]" aria-hidden="true"><?php echo 0 === $idx ? '−' : '+'; ?></span>
 					</button>
 					<div data-faq-body class="ahv-faq-panel <?php echo 0 === $idx ? 'is-open' : ''; ?>">
 						<div>
@@ -744,7 +744,7 @@ $process_steps = array(
 					type="button"
 					data-seo-toggle
 					aria-expanded="false"
-					class="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full bg-[#F4F8FF] px-5 text-[12px] font-bold text-[#0071E3] transition-colors hover:bg-[#E5EFFD]"
+					class="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full bg-[#F4F8FF] px-5 text-[12px] font-bold text-[#0066CC] transition-colors hover:bg-[#E5EFFD]"
 				>
 					<span data-seo-toggle-label>مطالعه راهنمای کامل تعرفه‌ها</span>
 					<span data-seo-toggle-icon>⌄</span>

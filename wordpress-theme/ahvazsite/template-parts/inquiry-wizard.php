@@ -36,7 +36,7 @@ $contact     = function_exists( 'ahvazsite_get_contact_info' ) ? ahvazsite_get_c
 						<input id="inline-contact" name="contact" type="text" dir="ltr" required placeholder="0916..." class="min-h-[48px] w-full rounded-xl border border-[#071933]/12 bg-[#F7FAFF] px-4 text-right text-[13px] text-[#071933] focus:border-[#0071E3] focus:bg-white focus:outline-none" />
 					</div>
 					<div class="sm:col-span-4">
-						<button type="submit" class="min-h-[48px] w-full cursor-pointer rounded-xl bg-[#0071E3] px-5 text-[13.5px] font-bold text-white transition-colors hover:bg-[#005BB5]">
+						<button type="submit" class="min-h-[48px] w-full cursor-pointer rounded-xl bg-[#0066CC] px-5 text-[13.5px] font-bold text-white transition-colors hover:bg-[#005BB5]">
 							درخواست مشاوره رایگان
 						</button>
 					</div>
@@ -48,16 +48,16 @@ $contact     = function_exists( 'ahvazsite_get_contact_info' ) ? ahvazsite_get_c
 	<?php else : ?>
 	<div data-consult-form-wrap data-lp-wizard>
 		<div class="mb-6">
-			<div class="flex items-center justify-between gap-2 text-[12px] font-semibold text-[#6E6E73]">
+			<div class="flex items-center justify-between gap-2 text-[12px] font-semibold text-[#42526E]">
 				<div class="flex items-center gap-4">
-					<button type="button" data-wizard-nav="1" class="cursor-pointer font-bold text-[#0071E3]">۱. نوع پروژه</button>
-					<button type="button" data-wizard-nav="2" class="cursor-pointer text-[#6E6E73] transition-colors hover:text-[#071933]">۲. بودجه و زمان</button>
-					<button type="button" data-wizard-nav="3" class="cursor-pointer text-[#6E6E73] transition-colors hover:text-[#071933]">۳. تماس</button>
+					<button type="button" data-wizard-nav="1" class="cursor-pointer font-bold text-[#0066CC]">۱. نوع پروژه</button>
+					<button type="button" data-wizard-nav="2" class="cursor-pointer text-[#42526E] transition-colors hover:text-[#071933]">۲. بودجه و زمان</button>
+					<button type="button" data-wizard-nav="3" class="cursor-pointer text-[#42526E] transition-colors hover:text-[#071933]">۳. تماس</button>
 				</div>
 				<span data-wizard-counter class="tabular-persian">گام ۱ از ۳</span>
 			</div>
 			<div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#EBF3FE]">
-				<div data-wizard-bar class="h-full w-1/3 rounded-full bg-[#0071E3] transition-all duration-300"></div>
+				<div data-wizard-bar class="h-full w-1/3 rounded-full bg-[#0066CC] transition-all duration-300"></div>
 			</div>
 		</div>
 
@@ -67,21 +67,21 @@ $contact     = function_exists( 'ahvazsite_get_contact_info' ) ? ahvazsite_get_c
 
 			<div data-wizard-pane="1">
 				<div class="<?php echo esc_attr( $grid_cols_1 ); ?>">
-					<button type="button" data-wizard-type="سایت شرکتی" class="ahv-lp-wizard-opt is-active cursor-pointer rounded-2xl border border-[#0071E3] bg-[#F4F8FF] p-4 text-right transition-all hover:border-[#0071E3]">
+					<button type="button" data-wizard-type="سایت شرکتی" class="ahv-lp-wizard-opt is-active cursor-pointer rounded-2xl border border-[#0066CC] bg-[#F4F8FF] p-4 text-right transition-all hover:border-[#0066CC]">
 						<span class="block text-[14px] font-bold text-[#071933]">سایت شرکتی</span>
-						<span class="mt-1 block text-[12px] text-[#6E6E73]">معرفی برند و خدمات</span>
+						<span class="mt-1 block text-[12px] text-[#42526E]">معرفی برند و خدمات</span>
 					</button>
-					<button type="button" data-wizard-type="فروشگاه اینترنتی" class="ahv-lp-wizard-opt cursor-pointer rounded-2xl border border-[#071933]/10 bg-[#F7FAFF] p-4 text-right transition-all hover:border-[#0071E3]">
+					<button type="button" data-wizard-type="فروشگاه اینترنتی" class="ahv-lp-wizard-opt cursor-pointer rounded-2xl border border-[#071933]/10 bg-[#F7FAFF] p-4 text-right transition-all hover:border-[#0066CC]">
 						<span class="block text-[14px] font-bold text-[#071933]">فروشگاه اینترنتی</span>
-						<span class="mt-1 block text-[12px] text-[#6E6E73]">فروش آنلاین و درگاه</span>
+						<span class="mt-1 block text-[12px] text-[#42526E]">فروش آنلاین و درگاه</span>
 					</button>
-					<button type="button" data-wizard-type="خدماتی و نوبت‌دهی" class="ahv-lp-wizard-opt cursor-pointer rounded-2xl border border-[#071933]/10 bg-[#F7FAFF] p-4 text-right transition-all hover:border-[#0071E3]">
+					<button type="button" data-wizard-type="خدماتی و نوبت‌دهی" class="ahv-lp-wizard-opt cursor-pointer rounded-2xl border border-[#071933]/10 bg-[#F7FAFF] p-4 text-right transition-all hover:border-[#0066CC]">
 						<span class="block text-[14px] font-bold text-[#071933]">خدماتی و نوبت‌دهی</span>
-						<span class="mt-1 block text-[12px] text-[#6E6E73]">رزرو وقت و جذب لید</span>
+						<span class="mt-1 block text-[12px] text-[#42526E]">رزرو وقت و جذب لید</span>
 					</button>
-					<button type="button" data-wizard-type="اپلیکیشن یا سئو" class="ahv-lp-wizard-opt cursor-pointer rounded-2xl border border-[#071933]/10 bg-[#F7FAFF] p-4 text-right transition-all hover:border-[#0071E3]">
+					<button type="button" data-wizard-type="اپلیکیشن یا سئو" class="ahv-lp-wizard-opt cursor-pointer rounded-2xl border border-[#071933]/10 bg-[#F7FAFF] p-4 text-right transition-all hover:border-[#0066CC]">
 						<span class="block text-[14px] font-bold text-[#071933]">اپلیکیشن، سئو یا اختصاصی</span>
-						<span class="mt-1 block text-[12px] text-[#6E6E73]">رشد ترافیک و امکانات ویژه</span>
+						<span class="mt-1 block text-[12px] text-[#42526E]">رشد ترافیک و امکانات ویژه</span>
 					</button>
 				</div>
 			</div>
@@ -110,7 +110,7 @@ $contact     = function_exists( 'ahvazsite_get_contact_info' ) ? ahvazsite_get_c
 					<button type="button" data-wizard-prev="1" class="cursor-pointer rounded-xl border border-[#071933]/15 px-4 py-2.5 text-[13px] font-semibold text-[#42526E] hover:border-[#071933]/40">
 						مرحله قبل
 					</button>
-					<button type="button" data-wizard-next="3" class="cursor-pointer rounded-xl bg-[#0071E3] px-6 py-2.5 text-[13px] font-bold text-white hover:bg-[#005BB5]">
+					<button type="button" data-wizard-next="3" class="cursor-pointer rounded-xl bg-[#0066CC] px-6 py-2.5 text-[13px] font-bold text-white hover:bg-[#005BB5]">
 						ادامه ←
 					</button>
 				</div>
@@ -136,7 +136,7 @@ $contact     = function_exists( 'ahvazsite_get_contact_info' ) ? ahvazsite_get_c
 							<button type="button" data-wizard-prev="2" class="min-h-[48px] cursor-pointer rounded-xl border border-[#071933]/15 px-5 text-[13px] font-semibold text-[#42526E] hover:border-[#071933]/40">
 								قبلی
 							</button>
-							<button type="submit" class="min-h-[48px] flex-1 cursor-pointer rounded-xl bg-[#0071E3] px-5 text-[13.5px] font-bold text-white transition-colors hover:bg-[#005BB5]">
+							<button type="submit" class="min-h-[48px] flex-1 cursor-pointer rounded-xl bg-[#0066CC] px-5 text-[13.5px] font-bold text-white transition-colors hover:bg-[#005BB5]">
 								ثبت درخواست
 							</button>
 						</div>
@@ -155,7 +155,7 @@ $contact     = function_exists( 'ahvazsite_get_contact_info' ) ? ahvazsite_get_c
 							<button type="button" data-wizard-prev="2" class="min-h-[48px] cursor-pointer rounded-xl border border-[#071933]/15 px-4 text-[13px] font-semibold text-[#42526E] hover:border-[#071933]/40">
 								قبلی
 							</button>
-							<button type="submit" class="min-h-[48px] flex-1 cursor-pointer rounded-xl bg-[#0071E3] px-5 text-[13.5px] font-bold text-white transition-colors hover:bg-[#005BB5]">
+							<button type="submit" class="min-h-[48px] flex-1 cursor-pointer rounded-xl bg-[#0066CC] px-5 text-[13.5px] font-bold text-white transition-colors hover:bg-[#005BB5]">
 								ثبت درخواست
 							</button>
 						</div>
@@ -182,7 +182,7 @@ $contact     = function_exists( 'ahvazsite_get_contact_info' ) ? ahvazsite_get_c
 		<div class="mt-5 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
 			<a
 				href="<?php echo esc_attr( $contact['phoneHref'] ); ?>"
-				class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#0071E3] px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#005BB5] sm:w-auto"
+				class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#0066CC] px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#005BB5] sm:w-auto"
 			>
 				<span>تماس مستقیم:</span>
 				<span dir="ltr"><?php echo esc_html( $contact['phoneDisplay'] ); ?></span>
