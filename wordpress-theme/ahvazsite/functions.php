@@ -489,6 +489,79 @@ function ahvazsite_output_seo_schema() {
 		}
 	}
 
+	if ( is_page_template( 'template-landing-dental.php' ) || is_page( 'dental-website-design-ahvaz' ) ) {
+		$page_id  = get_queried_object_id();
+		$page_url = $page_id ? get_permalink( $page_id ) : home_url( '/dental-website-design-ahvaz/' );
+		$graph[]  = array(
+			'@type'       => 'Service',
+			'@id'         => $page_url . '#service',
+			'name'        => 'طراحی سایت دندانپزشکی در اهواز',
+			'serviceType' => 'طراحی وب‌سایت مطب و کلینیک دندانپزشکی، نوبت‌دهی آنلاین و سئو محلی',
+			'url'         => $page_url,
+			'provider'    => array( '@id' => $site_url . '#organization' ),
+			'areaServed'  => array( 'اهواز', 'کیانپارس', 'خوزستان', 'ایران' ),
+			'offers'      => array(
+				array(
+					'@type'         => 'Offer',
+					'name'          => 'پکیج مطب تخصصی دندانپزشکی',
+					'priceCurrency' => 'IRR',
+					'price'         => '250000000',
+					'url'           => $page_url . '#dental-plans',
+					'availability'  => 'https://schema.org/InStock',
+				),
+				array(
+					'@type'         => 'Offer',
+					'name'          => 'پکیج کلینیک دندانپزشکی و زیبایی',
+					'priceCurrency' => 'IRR',
+					'price'         => '450000000',
+					'url'           => $page_url . '#dental-plans',
+					'availability'  => 'https://schema.org/InStock',
+				),
+			),
+		);
+		$graph[]  = array(
+			'@type'           => 'BreadcrumbList',
+			'itemListElement' => array(
+				array(
+					'@type'    => 'ListItem',
+					'position' => 1,
+					'name'     => 'صفحه اصلی',
+					'item'     => $site_url,
+				),
+				array(
+					'@type'    => 'ListItem',
+					'position' => 2,
+					'name'     => 'تعرفه و خدمات طراحی سایت',
+					'item'     => home_url( '/website-design-pricing/' ),
+				),
+				array(
+					'@type'    => 'ListItem',
+					'position' => 3,
+					'name'     => 'طراحی سایت دندانپزشکی در اهواز',
+					'item'     => $page_url,
+				),
+			),
+		);
+		$dfaqs = ahvazsite_get_dental_faqs();
+		$dq    = array();
+		foreach ( $dfaqs as $df ) {
+			$dq[] = array(
+				'@type'          => 'Question',
+				'name'           => $df['q'],
+				'acceptedAnswer' => array(
+					'@type' => 'Answer',
+					'text'  => $df['a'],
+				),
+			);
+		}
+		if ( ! empty( $dq ) ) {
+			$graph[] = array(
+				'@type'      => 'FAQPage',
+				'mainEntity' => $dq,
+			);
+		}
+	}
+
 	echo '<script type="application/ld+json">' . wp_json_encode(
 		array(
 			'@context' => 'https://schema.org',
@@ -588,6 +661,38 @@ function ahvazsite_get_pricing_faqs() {
 		array(
 			'q' => 'اگر الان با پلن تجاری شروع کنم، بعداً می‌توانم امکانات فروشگاه یا سئو اضافه کنم؟',
 			'a' => 'بله؛ ساختار فنی سایت توسعه‌پذیر پیاده می‌شود و هر زمان کسب‌وکارتان رشد کرد می‌توانید فروشگاه، نوبت‌دهی آنلاین یا امکانات اختصاصی را بدون نیاز به ساخت مجدد اضافه کنید.',
+		),
+	);
+}
+
+/**
+ * Dental-specific FAQs shared between template-landing-dental.php and FAQPage JSON-LD.
+ */
+function ahvazsite_get_dental_faqs() {
+	return array(
+		array(
+			'q' => 'هزینه طراحی سایت دندانپزشکی در اهواز چقدر است؟',
+			'a' => 'هزینه طراحی سایت مطب تخصصی دندانپزشکی از ۲۵ میلیون تومان (پلن تجاری) و برای کلینیک‌های دندانپزشکی و زیبایی با نوبت‌دهی آنلاین، پیامک یادآور و گالری قبل و بعد از ۴۵ میلیون تومان (پلن پریمیوم) شروع می‌شود و در ۳ قسط شفاف قابل پرداخت است.',
+		),
+		array(
+			'q' => 'آیا امکان نوبت‌دهی آنلاین با پیامک یادآوری برای بیماران وجود دارد؟',
+			'a' => 'بله؛ سیستم نوبت‌دهی آنلاین بر اساس نوع خدمت (ایمپلنت، لمینت، ارتودنسی یا معاینه) و روزهای حضور پزشک تنظیم می‌شود و پس از ثبت نوبت، پیامک تایید و یادآوری خودکار به موبایل بیمار ارسال می‌گردد.',
+		),
+		array(
+			'q' => 'چگونه می‌توانم روی کلمات ایمپلنت و لمینت در اهواز در گوگل دیده شوم؟',
+			'a' => 'در طراحی سایت دندانپزشکی اهواز سایت، صفحات مجزا و سئوشده برای هر خدمت درمانی (ایمپلنت، لمینت سرامیکی، کامپوزیت، ارتودنسی) به همراه سرعت زیر ۱ ثانیه، اسکیما استاندارد و اتصال دقیق به پروفایل گوگل مپ مطب پیاده‌سازی می‌شود.',
+		),
+		array(
+			'q' => 'آیا منشی مطب بدون دانش فنی می‌تواند نمونه‌کار قبل و بعد یا ساعت کاری را تغییر دهد؟',
+			'a' => 'بله؛ پنل مدیریت کاملاً فارسی و ساده است و هنگام تحویل سایت، آموزش کاربردی به منشی یا ادمین مطب داده می‌شود تا اضافه کردن عکس‌های قبل و بعد درمان، مقالات و تغییر ساعات پذیرش در چند دقیقه انجام شود.',
+		),
+		array(
+			'q' => 'طراحی و راه‌اندازی سایت دندانپزشکی چقدر زمان می‌برد؟',
+			'a' => 'برای مطب تک‌پزشکه ۷ تا ۱۰ روز کاری و برای کلینیک دندانپزشکی با نوبت‌دهی آنلاین پیشرفته و گالری تخصصی بین ۱۰ تا ۲۰ روز کاری زمان می‌برد.',
+		),
+		array(
+			'q' => 'آیا امکان پرداخت آنلاین بیعانه نوبت یا نسخه عربی برای بیماران گردشگری سلامت هست؟',
+			'a' => 'بله؛ در پکیج‌های کلینیکی و اختصاصی می‌توان درگاه پرداخت بانکی برای بیعانه نوبت (جهت جلوگیری از کنسلی لحظه آخری) و همچنین نسخه دو یا سه‌زبانه (فارسی/عربی/انگلیسی) برای مراجعین خارج از کشور اضافه کرد.',
 		),
 	);
 }

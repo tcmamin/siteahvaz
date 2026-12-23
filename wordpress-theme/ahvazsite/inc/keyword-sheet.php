@@ -756,6 +756,73 @@ function ahvazsite_register_keyword_sheet_routes() {
 						);
 					}
 
+					if ( 'publish_page' === $action ) {
+						$slug     = sanitize_title( (string) ( $params['slug'] ?? '' ) );
+						$title    = sanitize_text_field( trim( (string) ( $params['title'] ?? '' ) ) );
+						$template = sanitize_file_name( (string) ( $params['template'] ?? '' ) );
+						if ( '' === $slug || '' === $title ) {
+							return new WP_REST_Response( array( 'error' => 'MISSING_REQUIRED_FIELDS' ), 400 );
+						}
+						$raw_content = $params['content'] ?? '';
+						if ( is_array( $raw_content ) && isset( $raw_content['value'] ) ) {
+							$raw_content = $raw_content['value'];
+						}
+						$content  = is_string( $raw_content ) ? $raw_content : '';
+						$existing = get_page_by_path( $slug, OBJECT, 'page' );
+						$page_arr = array(
+							'post_title'   => $title,
+							'post_name'    => $slug,
+							'post_content' => wp_kses_post( $content ),
+							'post_status'  => 'publish',
+							'post_type'    => 'page',
+						);
+						if ( $existing && ! empty( $existing->ID ) ) {
+							$page_arr['ID'] = absint( $existing->ID );
+							$page_id        = wp_update_post( $page_arr, true );
+						} else {
+							$page_id = wp_insert_post( $page_arr, true );
+						}
+						if ( is_wp_error( $page_id ) || ! $page_id ) {
+							return new WP_REST_Response( array( 'error' => 'PAGE_SAVE_FAILED' ), 500 );
+						}
+						if ( '' !== $template ) {
+							update_post_meta( $page_id, '_wp_page_template', $template );
+						}
+						if ( ! empty( $params['rank_math_title'] ) ) {
+							update_post_meta( $page_id, 'rank_math_title', sanitize_text_field( (string) $params['rank_math_title'] ) );
+						}
+						if ( ! empty( $params['rank_math_description'] ) ) {
+							update_post_meta( $page_id, 'rank_math_description', sanitize_textarea_field( (string) $params['rank_math_description'] ) );
+						}
+						if ( ! empty( $params['rank_math_focus_keyword'] ) ) {
+							update_post_meta( $page_id, 'rank_math_focus_keyword', sanitize_text_field( (string) $params['rank_math_focus_keyword'] ) );
+						}
+						$kw_row_id = absint( $params['keyword_row_id'] ?? 0 );
+						if ( $kw_row_id > 0 ) {
+							$rows = ahvazsite_get_keyword_sheet();
+							foreach ( $rows as $i => $r ) {
+								if ( absint( $r['id'] ?? 0 ) === $kw_row_id ) {
+									$rows[ $i ]['status'] = 'published';
+									$rows[ $i ]['url']    = '/' . $slug . '/';
+									break;
+								}
+							}
+							update_option( AHV_KEYWORD_SHEET_OPTION, array_values( $rows ), false );
+						}
+						if ( class_exists( '\RankMath\Sitemap\Cache' ) && method_exists( '\RankMath\Sitemap\Cache', 'invalidate_storage' ) ) {
+							\RankMath\Sitemap\Cache::invalidate_storage();
+						}
+						return new WP_REST_Response(
+							array(
+								'ok'        => true,
+								'page_id'   => $page_id,
+								'template'  => $template,
+								'permalink' => get_permalink( $page_id ),
+							),
+							200
+						);
+					}
+
 					return new WP_REST_Response( array( 'error' => 'INVALID_ACTION' ), 400 );
 				},
 				'permission_callback' => '__return_true',
