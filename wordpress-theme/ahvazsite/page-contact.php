@@ -21,7 +21,7 @@ $services = ahvazsite_get_services();
 						<span>صفحه اصلی</span>
 					</a>
 					<span aria-hidden="true" class="text-[#071933]/35">‹</span>
-					<span class="font-bold text-[#0071E3]" aria-current="page">تماس با ما</span>
+					<span class="font-bold text-[#0066CC]" aria-current="page">تماس با ما</span>
 				</nav>
 
 				<h1 class="mt-5 text-[23px] font-bold leading-[1.35] tracking-tight text-[#071933] sm:text-[32px] lg:text-[38px]">
@@ -74,22 +74,25 @@ $services = ahvazsite_get_services();
 							<?php echo esc_html( $contact['phoneDisplay'] ); ?>
 						</a>
 					</div>
-					<button type="button" data-copy-text="<?php echo esc_attr( $contact['phoneDisplay'] ); ?>" class="cursor-pointer rounded-xl bg-[#F4F8FF] px-3 py-2 text-[11px] font-bold text-[#0071E3] hover:bg-[#E5EFFD]">کپی</button>
+					<button type="button" data-copy-text="<?php echo esc_attr( $contact['phoneDisplay'] ); ?>" class="cursor-pointer rounded-xl bg-[#F4F8FF] px-3 py-2 text-[11px] font-bold text-[#0066CC] hover:bg-[#E5EFFD]">کپی</button>
 				</div>
 
 				<div data-reveal data-reveal-delay="70" class="ahv-reveal ahv-sheen-card flex items-center justify-between rounded-[24px] border border-[#071933]/[0.07] bg-white/90 p-6 shadow-xs backdrop-blur-sm hover:-translate-y-1 hover:border-[#0071E3]/30 hover:shadow-md">
 					<div>
 						<div class="text-[12px] text-[#42526E]">ایمیل مستقیم</div>
-						<a href="mailto:<?php echo esc_attr( $contact['email'] ); ?>" dir="ltr" class="mt-1 block text-right text-[16px] font-bold text-[#071933] hover:text-[#0071E3]">
+						<a href="mailto:<?php echo esc_attr( $contact['email'] ); ?>" dir="ltr" class="mt-1 block text-right text-[16px] font-bold text-[#071933] hover:text-[#0066CC]">
 							<?php echo esc_html( $contact['email'] ); ?>
 						</a>
 					</div>
-					<button type="button" data-copy-text="<?php echo esc_attr( $contact['email'] ); ?>" class="cursor-pointer rounded-xl bg-[#F4F8FF] px-3 py-2 text-[11px] font-bold text-[#0071E3] hover:bg-[#E5EFFD]">کپی</button>
+					<button type="button" data-copy-text="<?php echo esc_attr( $contact['email'] ); ?>" class="cursor-pointer rounded-xl bg-[#F4F8FF] px-3 py-2 text-[11px] font-bold text-[#0066CC] hover:bg-[#E5EFFD]">کپی</button>
 				</div>
 
 				<div data-reveal data-reveal-delay="140" class="ahv-reveal ahv-sheen-card rounded-[24px] border border-[#071933]/[0.07] bg-white/90 p-6 shadow-xs backdrop-blur-sm hover:-translate-y-1 hover:border-[#0071E3]/30 hover:shadow-md">
 					<div class="text-[12px] text-[#42526E]">نشانی دفتر مدیریت</div>
 					<p class="mt-1 text-[14px] font-medium leading-[1.8] text-[#071933]"><?php echo esc_html( $contact['address'] ); ?></p>
+					<a href="<?php echo esc_url( home_url( '/web-design-kianpars-ahvaz/' ) ); ?>" class="mt-2.5 inline-flex items-center text-[12px] font-bold text-[#0066CC] hover:underline">
+						اطلاعات مشاوره حضوری طراحی سایت در کیانپارس ←
+					</a>
 				</div>
 
 				<div data-reveal data-reveal-delay="210" class="ahv-reveal ahv-sheen-card rounded-[24px] border border-[#071933]/[0.07] bg-white/90 p-6 shadow-xs backdrop-blur-sm hover:-translate-y-1 hover:border-[#0071E3]/30 hover:shadow-md">
@@ -111,9 +114,9 @@ $services = ahvazsite_get_services();
 				);
 				?>
 
-				<div aria-label="تعهدات مشاوره و اجرای اهواز سایت" class="mt-5 grid grid-cols-1 gap-3 rounded-[22px] border border-[#071933]/[0.07] bg-white/90 p-5 shadow-xs sm:grid-cols-2 sm:gap-4 sm:p-6">
+				<div role="region" aria-label="تعهدات مشاوره و اجرای اهواز سایت" class="mt-5 grid grid-cols-1 gap-3 rounded-[22px] border border-[#071933]/[0.07] bg-white/90 p-5 shadow-xs sm:grid-cols-2 sm:gap-4 sm:p-6">
 					<div class="flex items-start gap-2.5">
-						<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[11px] font-bold text-[#0071E3]" aria-hidden="true">✓</span>
+						<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[11px] font-bold text-[#0066CC]" aria-hidden="true">✓</span>
 						<div>
 							<div class="text-[13px] font-bold text-[#071933]">۱۰+ سال سابقه در اهواز</div>
 							<p class="mt-0.5 text-[12px] leading-[1.6] text-[#42526E]">تیم مستقر در کیانپارس با امکان جلسه حضوری</p>
