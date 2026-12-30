@@ -617,6 +617,87 @@ function ahvazsite_output_seo_schema() {
 		}
 	}
 
+	if ( is_page_template( 'template-landing-support.php' ) || is_page( 'wordpress-support-security-ahvaz' ) ) {
+		$page_id  = get_queried_object_id();
+		$page_url = $page_id ? get_permalink( $page_id ) : home_url( '/wordpress-support-security-ahvaz/' );
+		$graph[]  = array(
+			'@type'       => 'Service',
+			'@id'         => $page_url . '#service',
+			'name'        => 'پشتیبانی، افزایش سرعت و امنیت سایت وردپرس در اهواز',
+			'serviceType' => 'پشتیبانی فنی وردپرس، افزایش سرعت Core Web Vitals، پاکسازی بدافزار و ایمن‌سازی سایت',
+			'url'         => $page_url,
+			'provider'    => array( '@id' => $site_url . '#organization' ),
+			'areaServed'  => array( 'اهواز', 'خوزستان', 'ایران' ),
+			'offers'      => array(
+				array(
+					'@type'         => 'Offer',
+					'name'          => 'پکیج نگهداری پایه (فصلی)',
+					'priceCurrency' => 'IRR',
+					'price'         => '70000000',
+					'url'           => $page_url . '#support-plans',
+					'availability'  => 'https://schema.org/InStock',
+				),
+				array(
+					'@type'         => 'Offer',
+					'name'          => 'پکیج افزایش سرعت و امنیت پیشرفته',
+					'priceCurrency' => 'IRR',
+					'price'         => '120000000',
+					'url'           => $page_url . '#support-plans',
+					'availability'  => 'https://schema.org/InStock',
+				),
+				array(
+					'@type'         => 'Offer',
+					'name'          => 'پشتیبانی اختصاصی SLA (ماهانه)',
+					'priceCurrency' => 'IRR',
+					'price'         => '160000000',
+					'url'           => $page_url . '#support-plans',
+					'availability'  => 'https://schema.org/InStock',
+				),
+			),
+		);
+		$graph[]  = array(
+			'@type'           => 'BreadcrumbList',
+			'itemListElement' => array(
+				array(
+					'@type'    => 'ListItem',
+					'position' => 1,
+					'name'     => 'صفحه اصلی',
+					'item'     => $site_url,
+				),
+				array(
+					'@type'    => 'ListItem',
+					'position' => 2,
+					'name'     => 'تعرفه و خدمات طراحی سایت',
+					'item'     => home_url( '/website-design-pricing/' ),
+				),
+				array(
+					'@type'    => 'ListItem',
+					'position' => 3,
+					'name'     => 'پشتیبانی و امنیت سایت وردپرس در اهواز',
+					'item'     => $page_url,
+				),
+			),
+		);
+		$sfaqs = ahvazsite_get_support_faqs();
+		$sq    = array();
+		foreach ( $sfaqs as $sf ) {
+			$sq[] = array(
+				'@type'          => 'Question',
+				'name'           => $sf['q'],
+				'acceptedAnswer' => array(
+					'@type' => 'Answer',
+					'text'  => $sf['a'],
+				),
+			);
+		}
+		if ( ! empty( $sq ) ) {
+			$graph[] = array(
+				'@type'      => 'FAQPage',
+				'mainEntity' => $sq,
+			);
+		}
+	}
+
 	echo '<script type="application/ld+json">' . wp_json_encode(
 		array(
 			'@context' => 'https://schema.org',
@@ -780,6 +861,38 @@ function ahvazsite_get_kianpars_faqs() {
 		array(
 			'q' => 'پس از تحویل سایت، پشتیبانی و آموزش کار با پنل چگونه انجام می‌شود؟',
 			'a' => 'هنگام تحویل سایت، آموزش کامل مدیریت محتوا، محصولات یا نوبت‌ها به‌صورت حضوری در دفتر کیانپارس یا آنلاین ارائه می‌شود و تیم فنی اهواز سایت برای پشتیبانی و توسعه در دسترس شماست.',
+		),
+	);
+}
+
+/**
+ * WordPress Support, Speed & Security FAQs shared between template-landing-support.php and FAQPage JSON-LD.
+ */
+function ahvazsite_get_support_faqs() {
+	return array(
+		array(
+			'q' => 'اگر سایت وردپرسی ما را شرکت دیگری طراحی کرده باشد، پشتیبانی آن را قبول می‌کنید؟',
+			'a' => 'بله؛ پیش از شروع قرارداد یک بررسی فنی رایگان روی قالب، افزونه‌ها، هاست و خطاهای سایت شما انجام می‌دهیم و پس از تهیه بکاپ کامل، پشتیبانی، رفع باگ یا افزایش سرعت آن را بر عهده می‌گیریم.',
+		),
+		array(
+			'q' => 'آیا برای افزایش سرعت، ظاهر یا امکانات فعلی سایت تغییر می‌کند؟',
+			'a' => 'خیر؛ بهینه‌سازی سرعت به‌صورت مهندسی روی کدهای CSS/JS، تصاویر، دیتابیس، فونت‌ها و تنظیمات کش انجام می‌شود تا بدون تغییر ظاهر برند یا از کار افتادن سبد خرید، سرعت بارگذاری موبایل و امتیاز Core Web Vitals جهش کند.',
+		),
+		array(
+			'q' => 'اگر سایت هک شده یا به صفحات تبلیغاتی ریدایرکت می‌شود چقدر زمان می‌برد پاکسازی شود؟',
+			'a' => 'در موارد اضطراری امنیتی، بررسی و پاکسازی فایل‌های آلوده، بستن راه نفوذ (افزونه یا قالب آسیب‌پذیر) و بازگرداندن سایت سالم معمولاً ظرف ۲۴ تا ۴۸ ساعت کاری انجام می‌شود.',
+		),
+		array(
+			'q' => 'هزینه پشتیبانی و افزایش سرعت سایت وردپرس در اهواز چقدر است؟',
+			'a' => 'پکیج نگهداری پایه فصلی (۳ ماهه) ۷ میلیون تومان، پکیج کامل افزایش سرعت و ایمن‌سازی به همراه ۳ ماه پایش ۱۲ میلیون تومان و پشتیبانی اختصاصی ماهانه با SLA اولویت‌دار ۱۶ میلیون تومان است.',
+		),
+		array(
+			'q' => 'آیا افزایش سرعت سایت واقعاً روی رتبه گوگل و فروش تاثیر دارد؟',
+			'a' => 'بله؛ سرعت موبایل (LCP و INP) یکی از شاخص‌های مستقیم تجربه کاربری گوگل است. سایت‌هایی که زیر ۱ تا ۲ ثانیه باز می‌شوند هم نرخ پرش (Bounce Rate) بسیار کمتری دارند و هم در موبایل تبدیل تماس و خرید بالاتری می‌سازند.',
+		),
+		array(
+			'q' => 'در طول قرارداد پشتیبانی چه گزارش‌هایی به ما تحویل داده می‌شود؟',
+			'a' => 'گزارش قبل و بعد پیج‌اسپید (موبایل و دسکتاپ)، وضعیت بکاپ‌ها، لیست به‌روزرسانی‌های انجام‌شده و خطاهای برطرف‌شده به‌صورت شفاف و قابل پیگیری در اختیار شما قرار می‌گیرد.',
 		),
 	);
 }
